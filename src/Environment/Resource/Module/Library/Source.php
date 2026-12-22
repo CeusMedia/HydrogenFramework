@@ -40,9 +40,8 @@ use CeusMedia\HydrogenFramework\Environment\Resource\Module\LibraryInterface as 
 use CeusMedia\HydrogenFramework\Environment\Resource\Module\Library\Abstraction as AbstractLibrary;
 use CeusMedia\HydrogenFramework\Environment\Resource\Module\Reader as ModuleReader;
 use CeusMedia\HydrogenFramework\Environment\Resource\Module\Definition as ModuleDefinition;
-use JsonException;
-
 use Exception;
+use JsonException;
 use RuntimeException;
 use SplFileObject;
 
@@ -196,7 +195,7 @@ class Source extends AbstractLibrary implements LibraryInterface
 		$reader		= new HttpReader();
 		$headers	= Section::getInstance()->addFieldPair( 'Accept', 'application/json' );
 		$response	= $reader->get( $host.$path.'?do=list', $headers );
-		$status		= $reader->getCurlInfo( CURLINFO_HTTP_CODE );
+		$status		= $reader->getCurlInfo( 'http_code' );
 
 		if( 200 !== $status )																//  @todo		extend by more HTTP codes, like 30X
 			throw new RuntimeException( 'Source URL "'.$this->source->path.'" is not existing (Code '.$status.')' );

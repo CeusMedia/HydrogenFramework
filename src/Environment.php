@@ -499,7 +499,7 @@ class Environment implements ArrayAccess
 		if( is_callable( $callable ) )
 			if( is_object( call_user_func( $callable ) ) )
 				return TRUE;
-		return property_exists( $this, $key );
+		return (bool) ( $this->$key ?? FALSE );									//  declared, but unset resources (NULL) do not count
 	}
 
 	/**

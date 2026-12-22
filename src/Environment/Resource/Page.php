@@ -263,7 +263,7 @@ class Page extends HtmlPage
 		$levelConstants	= new Constant( Captain::class );											//  reflect constants of Captain
 
 		try{
-			if( $levelConstants->hasValue( strtoupper( $level ), 'LEVEL' ) )
+			if( $levelConstants->hasKey( strtoupper( $level ), 'LEVEL' ) )
 				return $levelConstants->getValue( strtoupper( $level ), 'LEVEL' );
 		}
 		catch( ReflectionException ){

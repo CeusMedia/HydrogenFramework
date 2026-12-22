@@ -81,13 +81,18 @@ abstract class Ajax extends Abstraction
 		}
 		catch( Exception $e ){
 			$this->respondException( $e );
+			return;																	//  stop construction, if response did not exit
 		}
 
-		if( $this->env->isInLiveMode() && !$this->request->isAjax() )
+		if( $this->env->isInLiveMode() && !$this->request->isAjax() ){
 			$this->respondError( 400000, 'Access denied for non-AJAX requests', 406 );
+			return;																	//  stop construction, if response did not exit
+		}
 
-		if( $this->env->isInLiveMode() && $this->checkSameOrigin && !$this->isSameOrigin() )
+		if( $this->env->isInLiveMode() && $this->checkSameOrigin && !$this->isSameOrigin() ){
 			$this->respondError( 400000, 'Access denied for remote AJAX requests', 406 );
+			return;																	//  stop construction, if response did not exit
+		}
 
 		try{
 			$this->__onInit();
