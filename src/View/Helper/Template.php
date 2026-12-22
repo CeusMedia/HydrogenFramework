@@ -377,6 +377,7 @@ class Template
 		$config		= $___config	= $this->env->getConfig();									//
 		$helpers	= $___helpers	= $this->helpers;											//
 
+		$___bufferLevel	= ob_get_level();													//  remember output buffer level before include
 		try{
 			ob_start();
 			$content	= include( $___templateUri );											//  render template by include
@@ -387,6 +388,8 @@ class Template
 				throw new RuntimeException( 'Template file "'.$___templateUri.'" is not existing' );
 		}
 		catch( Exception $e ){
+			while( ob_get_level() > $___bufferLevel )									//  close only output buffers opened since then
+				ob_end_clean();
 			$message	= 'Rendering template file "%1$s" failed: %2$s';
 			$message	= sprintf( $message, $filePath, $e->getMessage() );
 			$this->env->getLog()?->log( 'error', $message, $this );

@@ -51,9 +51,10 @@ class ContentTest extends TestCase
 	 */
 	public function testRender(): void
 	{
-		$expected	= file_get_contents( $this->baseTestPath.'contents/locales/de/test.html' );
+		$expected	= file_get_contents( $this->baseTestPath.'assets/app/contents/locales/de/test.html' );
+		$this->helper->setFileKey( 'test.html' );
 		$this->helper->setData( ['key' => 'value'] );
-		self::assertEquals( $expected, $this->helper->render() );
+		self::assertSame( $expected, $this->helper->render() );
 	}
 
 	/**

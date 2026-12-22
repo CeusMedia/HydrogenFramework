@@ -12,6 +12,7 @@ use Throwable;
 class TableTest extends TestCase
 {
 	protected ConsoleEnvironment $env;
+	protected string $baseTestPath;
 
 	public function testGetInstance(): void
 	{

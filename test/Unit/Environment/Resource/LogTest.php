@@ -41,7 +41,7 @@ class LogTest extends TestCase
 	{
 		$this->log->setStrategies( [Log::STRATEGY_APP_DEFAULT] );
 		$fileName	= $this->pathLogs.'app.log';
-		unlink( $fileName );
+		@unlink( $fileName );
 		self::assertFileDoesNotExist( $fileName );
 
 		$message	= 'Test @'.time();
@@ -62,7 +62,7 @@ class LogTest extends TestCase
 	{
 		$this->log->setStrategies( [Log::STRATEGY_APP_TYPED] );
 		$fileName	= $this->pathLogs.'app.info.log';
-		unlink( $fileName );
+		@unlink( $fileName );
 		self::assertFileDoesNotExist( $fileName );
 
 		$message	= 'Test @'.time();
@@ -87,7 +87,7 @@ class LogTest extends TestCase
 		);
 
 		$fileName	= $this->pathLogs.'hook.log';
-		unlink( $fileName );
+		@unlink( $fileName );
 		self::assertFileDoesNotExist( $fileName );
 
 		$message	= 'Test @'.time();
@@ -116,9 +116,9 @@ class LogTest extends TestCase
 		$fileNameDefault	= $this->pathLogs.'app.log';
 		$fileNameException	= $this->pathLogs.'app.exception.log';
 
-		unlink( $fileNameFail );
-		unlink( $fileNameDefault );
-		unlink( $fileNameException );
+		@unlink( $fileNameFail );
+		@unlink( $fileNameDefault );
+		@unlink( $fileNameException );
 		self::assertFileDoesNotExist( $fileNameFail );
 		self::assertFileDoesNotExist( $fileNameDefault );
 		self::assertFileDoesNotExist( $fileNameException );
@@ -154,9 +154,9 @@ class LogTest extends TestCase
 		$fileNameRecover	= $this->pathLogs.'app.info.log';
 		$fileNameException	= $this->pathLogs.'app.exception.log';
 
-		unlink( $fileNameFail );
-		unlink( $fileNameRecover );
-		unlink( $fileNameException );
+		@unlink( $fileNameFail );
+		@unlink( $fileNameRecover );
+		@unlink( $fileNameException );
 		self::assertFileDoesNotExist( $fileNameFail );
 		self::assertFileDoesNotExist( $fileNameRecover );
 		self::assertFileDoesNotExist( $fileNameException );
@@ -190,7 +190,7 @@ class LogTest extends TestCase
 		);
 
 		$fileName	= $this->pathLogs.'hook.log';
-		unlink( $fileName );
+		@unlink( $fileName );
 		self::assertFileDoesNotExist( $fileName );
 
 		$message	= 'Test @'.time();
@@ -221,9 +221,9 @@ class LogTest extends TestCase
 		$fileNameRecover	= $this->pathLogs.'app.info.log';
 		$fileNameException	= $this->pathLogs.'app.exception.log';
 
-		unlink( $fileNameFail );
-		unlink( $fileNameRecover );
-		unlink( $fileNameException );
+		@unlink( $fileNameFail );
+		@unlink( $fileNameRecover );
+		@unlink( $fileNameException );
 		self::assertFileDoesNotExist( $fileNameFail );
 		self::assertFileDoesNotExist( $fileNameRecover );
 		self::assertFileDoesNotExist( $fileNameException );
@@ -252,7 +252,7 @@ class LogTest extends TestCase
 	{
 		$this->log->setStrategies( [Log::STRATEGY_APP_DEFAULT] );
 		$fileName	= $this->pathLogs.'app.log';
-		unlink( $fileName );
+		@unlink( $fileName );
 		self::assertFileDoesNotExist( $fileName );
 
 		$message	= 'Test @'.time();
@@ -264,7 +264,7 @@ class LogTest extends TestCase
 
 		$this->log->setStrategies( [Log::STRATEGY_APP_TYPED] );
 		$fileName	= $this->pathLogs.'app.exception.log';
-		unlink( $fileName );
+		@unlink( $fileName );
 		self::assertFileDoesNotExist( $fileName );
 
 		$message	= 'Test @'.time();
@@ -289,7 +289,7 @@ class LogTest extends TestCase
 		$this->log->setCustomerLogCallback( [$this, 'callbackCustomerCallbackStrategy'] );
 
 		$fileNameCustom	= $this->pathLogs.'custom.log';
-		unlink( $fileNameCustom );
+		@unlink( $fileNameCustom );
 		self::assertFileDoesNotExist( $fileNameCustom );
 
 		$message	= 'Test @'.time();
@@ -311,7 +311,7 @@ class LogTest extends TestCase
 		$this->log->setCustomerLogCallback( [$this, 'callbackCustomerCallbackStrategy_fail'] );
 
 		$fileNameCustom	= $this->pathLogs.'custom.log';
-		unlink( $fileNameCustom );
+		@unlink( $fileNameCustom );
 		self::assertFileDoesNotExist( $fileNameCustom );
 
 		$message	= 'Test @'.time();
@@ -335,8 +335,8 @@ class LogTest extends TestCase
 
 		$fileNameCustom		= $this->pathLogs.'custom.log';
 		$fileNameRecover	= $this->pathLogs.'app.log';
-		unlink( $fileNameCustom );
-		unlink( $fileNameRecover );
+		@unlink( $fileNameCustom );
+		@unlink( $fileNameRecover );
 		self::assertFileDoesNotExist( $fileNameCustom );
 		self::assertFileDoesNotExist( $fileNameRecover );
 
