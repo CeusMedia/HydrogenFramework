@@ -178,8 +178,13 @@ class Captain
 			error_log( $message, 3, $logFile );
 		}
 
-		$hooks	= $this->collectHooks( $resource, $event );
-		return $this->fetchCollectedResourceEventHooks( $hooks, $context, $payload );
+		try{
+			$hooks	= $this->collectHooks( $resource, $event );
+			return $this->fetchCollectedResourceEventHooks( $hooks, $context, $payload );
+		}
+		finally{
+			unset( $this->openHooks[$resource.'::'.$event] );									//  release event, even if no hook has been called
+		}
 	}
 
 	/**
@@ -294,7 +299,7 @@ class Captain
 	 */
 	protected function fetchCollectedResourceEventHooks( array $hooks, object $context, array & $payload): bool
 	{
- 		$result = NULL;
+		$isHandled	= FALSE;
 		$regexMethod = "/^([a-z0-9_\\\]+)::([a-z0-9_]+)$/i";
 		foreach( $hooks as $levelHooks ){
 			foreach( $levelHooks as $hook ){
@@ -303,6 +308,7 @@ class Captain
 				$resource	= $hook->resource;
 				$event		= $hook->event;
 				$function	= $hook->function;
+				$bufferLevel	= ob_get_level();														//  remember output buffer level before hook
 				try {
 					$callback	= explode( "::", $function );
 					if( !preg_match( $regexMethod, $function ) )
@@ -327,6 +333,7 @@ class Captain
 
 					$result		= $hookObject->fetch( $callback[1] );
 					$payload	= $hookObject->getPayload();
+					$isHandled	= $isHandled || TRUE === $result;									//  other hooks on same level must not revoke
 
 					$this->env->getRuntime()->reach( vsprintf(
 						'<!--Resource_Module_Library_Local::call-->Hook: %s@%s: %s',
@@ -336,7 +343,8 @@ class Captain
 					$stdout		= (string) ob_get_clean();
 					$this->handleStdoutOfResourceEventHookCall( $stdout, $resource, $event, $module );
 				} catch( Exception $e ){
-					$stdout		= (string) ob_get_clean();
+					while( ob_get_level() > $bufferLevel )											//  close only output buffers opened since then
+						ob_end_clean();
 					$messageParams	= [$module?->id ?? 'unknown', $resource, $event, $e->getMessage()];
 					$this->handleExceptionOfResourceEventHookCall( $e, $resource, $event, $module ?? NULL );
 					if( $this->env->has( 'messenger' ) ){
@@ -349,7 +357,7 @@ class Captain
 					unset( $this->openHooks[$resource.'::'.$event] );
 				}
 			}
-			if( TRUE === $result )
+			if( $isHandled )
 				return TRUE;
 		}
 		return FALSE;

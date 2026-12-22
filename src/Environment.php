@@ -723,19 +723,26 @@ class Environment implements ArrayAccess
 
 	/**
 	 *	Initialize remote access control list if roles module is installed.
-	 *	Calls hook and applies return class name. Otherwise, use all-public handler.
+	 *	Calls hook and applies returned class name.
+	 *	Uses all-public handler only, if no hook is registered at all.
+	 *	Fails, if hooks are registered but none provides a valid class, since access must not be granted by accident.
 	 *	@access		protected
 	 *	@return		static
 	 *	@throws		ReflectionException
+	 *	@throws		RuntimeException		if hooks are registered, but none provided an ACL class
+	 *	@throws		RuntimeException		if provided class is not an ACL class
 	 */
 	protected function initAcl(): static
 	{
 		$type		= AllPublicAclResource::class;
-		if( $this->hasModules() ){																	//  module support and modules available
+		if( [] !== $this->getCaptain()->collectHooks( 'Env', 'initAcl' ) ){							//  access control is wanted
 			$payload	= ['className' => NULL];
-			$isHandled	= $this->getCaptain()->callHook( 'Env', 'initAcl', $this, $payload );	//  call related module event hooks
-			if( $isHandled && NULL !== $payload['className'] )
-				$type	= $payload['className'];
+			$this->getCaptain()->callHook( 'Env', 'initAcl', $this, $payload );						//  call related module event hooks
+			$type	= $payload['className'];
+			if( !is_string( $type ) || '' === $type )												//  no hook succeeded, see log for details
+				throw new RuntimeException( 'Access control is hooked, but no ACL class has been provided' );
+			if( !is_subclass_of( $type, Abstraction::class ) )
+				throw new RuntimeException( 'Provided ACL class "'.$type.'" is not existing or not a Hydrogen ACL resource' );
 		}
 		/** @var Abstraction $acl */
 		$acl	= ObjectFactory::createObject( $type, array( $this ) );
