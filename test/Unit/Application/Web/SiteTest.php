@@ -71,6 +71,27 @@ class SiteTest extends TestCase
 		self::assertStringContainsString( 'exception-file', $output );
 	}
 
+	public function testRun_ajax_deniedRequest_doesNotCallAction(): void
+	{
+		$output	= $this->runAjax( ['HTTP_ORIGIN' => 'https://evil.example'] );
+		self::assertStringContainsString( 'Access denied for remote AJAX requests', $output );
+		self::assertStringNotContainsString( 'ACTION CALLED', $output );
+	}
+
+	public function testRun_ajax_getFromOwnPage_callsAction(): void
+	{
+		$output	= $this->runAjax( ['HTTP_SEC_FETCH_SITE' => 'same-origin'] );
+		self::assertStringContainsString( 'ACTION CALLED', $output );
+		self::assertStringNotContainsString( 'Access denied', $output );
+	}
+
+	public function testRun_api_failingOnInit_doesNotCallAction(): void
+	{
+		$output	= $this->runSite( Environment::MODE_LIVE, ['__controller' => 'api/failing', '__action' => 'run', '__contentOnly' => '1'] );
+		self::assertStringContainsString( 'Denied on init', $output );
+		self::assertStringNotContainsString( 'ACTION CALLED', $output );
+	}
+
 	/**
 	 *	@return		array<string,array<int>>
 	 */
@@ -83,6 +104,16 @@ class SiteTest extends TestCase
 			'live'		=> [Environment::MODE_LIVE],
 			'live+dev'	=> [Environment::MODE_LIVE | Environment::MODE_DEV],
 		];
+	}
+
+	protected function runAjax( array $headers ): string
+	{
+		return $this->runSite(
+			Environment::MODE_LIVE,
+			['__controller' => 'ajax/protected', '__action' => 'run'],
+			FALSE,
+			$headers + ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+		);
 	}
 
 	protected function getFailingRequest(): array
@@ -98,9 +129,9 @@ class SiteTest extends TestCase
 	 *	Runs site in own process and returns its standard output.
 	 *	Exception arguments are enabled to have secrets within stack traces.
 	 */
-	protected function runSite( int $mode, array $request, bool $failOnInit = FALSE ): string
+	protected function runSite( int $mode, array $request, bool $failOnInit = FALSE, array $server = [] ): string
 	{
-		$settings	= ['mode' => $mode, 'request' => $request, 'failOnInit' => $failOnInit];
+		$settings	= ['mode' => $mode, 'request' => $request, 'failOnInit' => $failOnInit, 'server' => $server];
 		$process	= proc_open( [
 			PHP_BINARY,
 			'-d', 'zend.exception_ignore_args=0',
