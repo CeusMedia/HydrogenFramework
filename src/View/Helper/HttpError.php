@@ -69,12 +69,12 @@ class HttpError
 		$description	= $this->exception->getDescription();
 		$suggestion		= $this->exception->getSuggestion();
 
-		$parts	= [HtmlTag::create( 'h2', $this->exception->getMessage() )];
+		$parts	= [HtmlTag::create( 'h2', self::escape( $this->exception->getMessage() ) )];
 
 		if( '' !== $description )
-			$parts[]	= HtmlTag::create( 'div', $description, ['class' => 'error-description'] );
+			$parts[]	= HtmlTag::create( 'div', self::escape( $description ), ['class' => 'error-description'] );
 		if( '' !== $suggestion )
-			$parts[]	= HtmlTag::create( 'div', $suggestion, ['class' => 'error-suggestion'] );
+			$parts[]	= HtmlTag::create( 'div', self::escape( $suggestion ), ['class' => 'error-suggestion'] );
 
 		$parts[]	= HtmlTag::create( 'hr' );
 		$iconHome		= HtmlTag::create( 'i', '', ['class' => 'fa fa-fw fa-home'] );
@@ -91,5 +91,18 @@ class HttpError
 	{
 		$this->exception	= $exception;
 		return $this;
+	}
+
+	//  --  PROTECTED  --  //
+
+	/**
+	 *	Exception texts can contain parts of the request and must not be rendered as HTML.
+	 *	@access		protected
+	 *	@param		string		$text
+	 *	@return		string
+	 */
+	protected static function escape( string $text ): string
+	{
+		return htmlspecialchars( $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 	}
 }

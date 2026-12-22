@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CeusMedia\HydrogenFrameworkUnitTest\Application\Web;
+
+use CeusMedia\HydrogenFramework\Environment;
+use PHPUnit\Framework\TestCase;
+
+/**
+ *	@coversDefaultClass	\CeusMedia\HydrogenFramework\Application\Web\Site
+ */
+class SiteTest extends TestCase
+{
+	protected const string SCRIPT	= '<img src=x onerror=alert(1)>';
+
+	public function testRun_invalidAction_escapesActionInErrorPage(): void
+	{
+		$output	= $this->runSite( Environment::MODE_LIVE, [
+			'__controller'	=> 'index',
+			'__action'		=> self::SCRIPT,
+			'__contentOnly'	=> '1',
+		] );
+		self::assertStringContainsString( 'Not Found', $output );
+		self::assertStringContainsString( '&lt;img src=x', $output );
+		self::assertStringNotContainsString( '<img', $output );
+	}
+
+	public function testRun_exception_escapesMessageInBodyAndMessenger(): void
+	{
+		$output	= $this->runSite( Environment::MODE_LIVE, $this->getFailingRequest() );
+		self::assertStringContainsString( 'Error: Failed: &lt;img src=x', $output );
+		self::assertMatchesRegularExpression( '/MESSAGES:.*Failed: &lt;img src=x/s', $output );
+		self::assertStringNotContainsString( '<img', $output );
+	}
+
+	/**
+	 *	@dataProvider	provideModesWithoutDetails
+	 */
+	public function testRun_showException_hidesDetailsOutsideDevMode( int $mode ): void
+	{
+		$output	= $this->runSite( $mode, $this->getFailingRequest() + ['showException' => '1'] );
+		self::assertStringContainsString( 'Error: Failed: ', $output );
+		self::assertStringNotContainsString( 'exception-file', $output );
+		self::assertStringNotContainsString( 'runSite', $output );
+	}
+
+	public function testRun_showException_showsDetailsInDevMode(): void
+	{
+		$output	= $this->runSite( Environment::MODE_DEV, $this->getFailingRequest() + ['showException' => '1'] );
+		self::assertStringContainsString( 'exception-file', $output );
+		self::assertStringNotContainsString( '<img', $output );
+	}
+
+	/**
+	 *	@dataProvider	provideModesWithoutDetails
+	 */
+	public function testEnvironment_failingConstruction_hidesDetailsOutsideDevMode( int $mode ): void
+	{
+		$output	= $this->runSite( $mode, [], TRUE );
+		self::assertStringContainsString( 'Internal Server Error', $output );
+		self::assertStringNotContainsString( 'S3cretPassword', $output );
+		self::assertStringNotContainsString( 'dbUser', $output );
+		self::assertStringNotContainsString( 'Connection refused', $output );
+	}
+
+	public function testEnvironment_failingConstruction_showsDetailsInDevMode(): void
+	{
+		$output	= $this->runSite( Environment::MODE_DEV, [], TRUE );
+		self::assertStringContainsString( 'Connection refused', $output );
+		self::assertStringContainsString( 'exception-file', $output );
+	}
+
+	/**
+	 *	@return		array<string,array<int>>
+	 */
+	public static function provideModesWithoutDetails(): array
+	{
+		return [
+			'unknown'	=> [Environment::MODE_UNKNOWN],
+			'test'		=> [Environment::MODE_TEST],
+			'stage'		=> [Environment::MODE_STAGE],
+			'live'		=> [Environment::MODE_LIVE],
+			'live+dev'	=> [Environment::MODE_LIVE | Environment::MODE_DEV],
+		];
+	}
+
+	protected function getFailingRequest(): array
+	{
+		return [
+			'__controller'	=> 'index',
+			'__action'		=> 'fail',
+			'__arguments'	=> [self::SCRIPT],
+		];
+	}
+
+	/**
+	 *	Runs site in own process and returns its standard output.
+	 *	Exception arguments are enabled to have secrets within stack traces.
+	 */
+	protected function runSite( int $mode, array $request, bool $failOnInit = FALSE ): string
+	{
+		$settings	= ['mode' => $mode, 'request' => $request, 'failOnInit' => $failOnInit];
+		$process	= proc_open( [
+			PHP_BINARY,
+			'-d', 'zend.exception_ignore_args=0',
+			'-d', 'display_errors=0',
+			'-d', 'log_errors=0',
+			dirname( __DIR__, 3 ).'/assets/runSite.php',
+			json_encode( $settings, JSON_THROW_ON_ERROR ),
+		], [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes );
+		self::assertIsResource( $process );
+		$output	= (string) stream_get_contents( $pipes[1] );
+		fclose( $pipes[1] );
+		proc_close( $process );
+		return $output;
+	}
+}

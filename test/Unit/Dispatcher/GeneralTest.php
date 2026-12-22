@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CeusMedia\HydrogenFrameworkUnitTest\Dispatcher;
 
+use CeusMedia\Common\Exception\HTTP\Client as HttpClientException;
 use CeusMedia\Common\Loader;
 use CeusMedia\HydrogenFramework\Controller;
 use CeusMedia\HydrogenFramework\Dispatcher\General;
@@ -216,6 +217,22 @@ class GeneralTest extends TestCase
 		self::assertEquals( [
 			'TopicTest_Html_MultipleAdd',
 		], $list );
+	}
+
+	public function testGetClassNameVariationsByPath_maxPathParts(): void
+	{
+		$path	= join( '/', array_fill( 0, General::$maxPathParts, 'ab' ) );
+		self::assertCount( 3 ** General::$maxPathParts, General::getClassNameVariationsByPath( $path ) );
+		self::assertSame( [], General::getClassNameVariationsByPath( $path.'/ab' ) );
+		self::assertSame( [], General::getClassNameVariationsByPath( str_repeat( 'ab/', 100 ).'ab' ) );
+	}
+
+	public function testDispatch_tooManyPathParts_willThrowNotFound(): void
+	{
+		$this->env->getRequest()->set( '__controller', str_repeat( 'ab/', 100 ).'ab' );
+		$this->expectException( HttpClientException::class );
+		$this->expectExceptionCode( 404 );
+		( new General( $this->env ) )->dispatch();
 	}
 
 	public function testGetPrefixedClassInstanceByPathOrFirstClassNameGuess_Level1(): void

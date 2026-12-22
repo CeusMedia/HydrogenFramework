@@ -340,10 +340,8 @@ class Captain
 					$messageParams	= [$module?->id ?? 'unknown', $resource, $event, $e->getMessage()];
 					$this->handleExceptionOfResourceEventHookCall( $e, $resource, $event, $module ?? NULL );
 					if( $this->env->has( 'messenger' ) ){
-						$this->env->getMessenger()?->noteFailure( vsprintf(
-							'Call on event %s@%s hooked by module %s failed: %s',
-							$messageParams
-						) );
+						$message	= vsprintf( 'Call on event %s@%s hooked by module %s failed: %s', $messageParams );
+						$this->env->getMessenger()?->noteFailure( htmlspecialchars( $message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' ) );
 						$this->env->getLog()?->logException( $e );
 					} else
 						throw new RuntimeException( vsprintf( 'Hook %s::%s@%s failed: %s', $messageParams ), 0, $e );
@@ -375,7 +373,7 @@ class Captain
 		$message	= sprintf( $message, $module?->id ?? 'unknown', $resource, $event, $e->getMessage() );
 		if( !$this->env->has( 'messenger' ) )
 			throw new RuntimeException( $message, 0, $e );
-		$this->env->getMessenger()?->noteFailure( $message );
+		$this->env->getMessenger()?->noteFailure( htmlspecialchars( $message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' ) );
 	}
 
 	/**

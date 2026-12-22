@@ -80,6 +80,9 @@ class General
 	/** @var int $maxPathPartLength */
 	public static int $maxPathPartLength			= 0;
 
+	/** @var int $maxPathParts		Max number of path parts to look for classes, since variations grow exponentially, 0: no limit */
+	public static int $maxPathParts					= 8;
+
 
 	public string $defaultController		= 'index';
 	public string $defaultAction			= 'index';
@@ -108,6 +111,8 @@ class General
 	public static function getClassNameVariationsByPath( string $path, bool $allowUppercase = TRUE, bool $allowLowercase = TRUE, bool $allowCamelCase = TRUE, bool $allowNumbers = FALSE ): array
 	{
 		$parts  = explode( self::$pathDivider, trim( $path ) );
+		if( 0 !== self::$maxPathParts && count( $parts ) > self::$maxPathParts )
+			return [];
 		if( 1 === count( $parts ) )
 			return self::getClassNameVariationsByPathLevel1( $path, $allowUppercase, $allowLowercase, $allowCamelCase, $allowNumbers );
 		return self::getClassNameVariationsByPathLevelX( $parts, $allowUppercase, $allowLowercase, $allowCamelCase, $allowNumbers );
