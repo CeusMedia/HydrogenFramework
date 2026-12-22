@@ -25,6 +25,9 @@ abstract class Api extends Abstraction
 
 	protected PartitionSession $session;
 
+	/**	@var	bool		$isResponded		Flag: response has been sent already, so dispatcher must not call action */
+	public bool $isResponded					= FALSE;
+
 	protected bool $exitAfterwards				= TRUE;
 
 	protected bool $sendLengthHeader			= FALSE;
@@ -215,6 +218,7 @@ abstract class Api extends Abstraction
 	 */
 	protected function respond( string $content, int $statusCode = NULL, string $mimeType = NULL ): int
 	{
+		$this->isResponded	= TRUE;
 		$mimeType	= $mimeType ?? $this->defaultResponseMimeType;
 		$statusCode	= $statusCode ?? 200;
 

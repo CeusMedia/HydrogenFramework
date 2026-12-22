@@ -218,6 +218,10 @@ class General
 			$runtime->reach( 'GeneralDispatcher::dispatch: check@'.$controller.'/'.$action );
 
 			$instance->__construct( $this->env );													//  finally call construction to work with this controller instance
+			if( $instance->isResponded ?? FALSE ){													//  request has been denied or failed on construction
+				$runtime->reach( 'GeneralDispatcher::dispatch: responded on construction' );
+				return '';
+			}
 			if( NULL !== $devBuffer )
 				$instance->setDevBuffer( $devBuffer );
 			$factory	= new MethodFactory( $instance );											// create method factory on controller instance

@@ -10,6 +10,7 @@ use CeusMedia\HydrogenFramework\Controller\Ajax as AjaxController;
 use CeusMedia\HydrogenFramework\Environment;
 use CeusMedia\HydrogenFramework\Environment\Web as WebEnvironment;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use CeusMedia\Common\Net\HTTP\Response as HttpResponse;
 use SimpleXMLElement;
 
@@ -384,6 +385,49 @@ class AjaxTest extends TestCase
 		self::assertSame( 'Dev Output', (string) ( $body->dev ?? '' ) );
 		self::assertSame( 1, count( $contentTypeHeader ) );
 		self::assertSame( 'text/bogus', $contentTypeHeader[0]->getValue() );
+	}
+
+	/**
+	 *	@dataProvider	provideOriginHeaders
+	 */
+	public function testIsSameOrigin( bool $expected, array $headers ): void
+	{
+		foreach( $headers as $key => $value )
+			$_SERVER[$key]	= $value;
+		$method	= new ReflectionMethod( $this->controller, 'isSameOrigin' );
+		self::assertSame( $expected, $method->invoke( $this->controller ) );
+	}
+
+	public static function provideOriginHeaders(): array
+	{
+		$own	= 'https://example.org';
+		$other	= 'https://evil.example';
+		return [
+			'no header'							=> [FALSE, []],
+			'origin: own'						=> [TRUE, ['HTTP_ORIGIN' => $own]],
+			'origin: subdomain'					=> [TRUE, ['HTTP_ORIGIN' => 'https://sub.example.org']],
+			'origin: other'						=> [FALSE, ['HTTP_ORIGIN' => $other]],
+			'origin: similar host'				=> [FALSE, ['HTTP_ORIGIN' => 'https://notexample.org']],
+			'origin: own host as prefix'		=> [FALSE, ['HTTP_ORIGIN' => 'https://example.org.evil.example']],
+			'origin: other scheme'				=> [FALSE, ['HTTP_ORIGIN' => 'http://example.org']],
+			'origin: other port'				=> [FALSE, ['HTTP_ORIGIN' => 'https://example.org:8443']],
+			'origin: null'						=> [FALSE, ['HTTP_ORIGIN' => 'null']],
+			'fetch: same-origin'				=> [TRUE, ['HTTP_SEC_FETCH_SITE' => 'same-origin']],
+			'fetch: cross-site'					=> [FALSE, ['HTTP_SEC_FETCH_SITE' => 'cross-site']],
+			'fetch: none'						=> [FALSE, ['HTTP_SEC_FETCH_SITE' => 'none']],
+			'fetch: same-site, no referer'		=> [FALSE, ['HTTP_SEC_FETCH_SITE' => 'same-site']],
+			'fetch: same-site, subdomain'		=> [TRUE, ['HTTP_SEC_FETCH_SITE' => 'same-site', 'HTTP_REFERER' => 'https://sub.example.org/']],
+			'fetch: cross-site, own referer'	=> [FALSE, ['HTTP_SEC_FETCH_SITE' => 'cross-site', 'HTTP_REFERER' => $own.'/']],
+			'referer: own'						=> [TRUE, ['HTTP_REFERER' => $own.'/some/page?a=b']],
+			'referer: other'					=> [FALSE, ['HTTP_REFERER' => $other.'/?'.$own]],
+			'referer: credentials trick'		=> [FALSE, ['HTTP_REFERER' => 'https://example.org@evil.example/']],
+			'origin: other, others own'			=> [FALSE, ['HTTP_ORIGIN' => $other, 'HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_REFERER' => $own.'/']],
+		];
+	}
+
+	protected function tearDown(): void
+	{
+		unset( $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_REFERER'] );
 	}
 
 	protected function setUp(): void

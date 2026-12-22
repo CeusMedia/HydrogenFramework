@@ -50,6 +50,9 @@ abstract class Ajax extends Abstraction
 
 	protected string $defaultResponseMimeType	= 'text/json';
 
+	/**	@var	bool		$isResponded		Flag: response has been sent already, so dispatcher must not call action */
+	public bool $isResponded					= FALSE;
+
 	protected bool $exitAfterwards				= TRUE;
 
 	protected bool $sendLengthHeader			= FALSE;
@@ -121,7 +124,9 @@ abstract class Ajax extends Abstraction
 	/**
 	 *	Indicates whether request came from own host / domain.
 	 *	Matches scheme, port and host of request origin with base URL.
-	 *	Returns FALSE if no request origin available.
+	 *	Browsers do not send an origin header on GET requests to the own host.
+	 *	In this case, fetch metadata (Sec-Fetch-Site) or referer are used instead.
+	 *	Returns FALSE if none of these headers is available.
 	 *	Returns NULL if no base URL is configured.
 	 *
 	 *	@return		bool|NULL
@@ -134,9 +139,27 @@ abstract class Ajax extends Abstraction
 
 		$originUrl	= $_SERVER['HTTP_ORIGIN'] ?? '';
 		if( '' === $originUrl ){												//  no origin header
-			return FALSE;
+			$fetchSite	= $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '';				//  set by browser, only, cannot be set by scripts
+			if( 'same-origin' === $fetchSite )
+				return TRUE;
+			if( !in_array( $fetchSite, ['', 'same-site'], TRUE ) )				//  cross-site or not triggered by a page
+				return FALSE;
+			$originUrl	= $_SERVER['HTTP_REFERER'] ?? '';
+			if( '' === $originUrl )												//  no referer header, too
+				return FALSE;
 		}
+		return $this->isUrlOfSameOrigin( $baseUrl, $originUrl );
+	}
 
+	/**
+	 *	Indicates whether a URL has same scheme and port as base URL and is on same host or a subdomain.
+	 *	@access		protected
+	 *	@param		string		$baseUrl
+	 *	@param		string		$originUrl
+	 *	@return		bool
+	 */
+	protected function isUrlOfSameOrigin( string $baseUrl, string $originUrl ): bool
+	{
 		$base	= parse_url( $baseUrl );
 		$origin = parse_url( $originUrl );
 
@@ -188,6 +211,7 @@ abstract class Ajax extends Abstraction
 	 */
 	protected function respond( string $content, int $statusCode = NULL, string $mimeType = NULL ): int
 	{
+		$this->isResponded	= TRUE;
 		$statusCode	??= 200;
 		$mimeType	??= match( self::$responseFormat ){
 			static::RESPONSE_FORMAT_JSON	=> 'application/json',//'text/json',
