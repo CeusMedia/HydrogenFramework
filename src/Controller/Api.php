@@ -193,13 +193,7 @@ abstract class Api extends Abstraction
 	 */
 	protected function respondException( Throwable $exception, int $statusCode = 500, ?string $mimeType = NULL ): int
 	{
-		$response	= [
-			'status'	=> 'exception',
-			'code'		=> $exception->getCode(),
-			'message'	=> $exception->getMessage(),
-			'file'		=> $exception->getFile(),
-			'line'		=> $exception->getLine(),
-		];
+		$response	= $this->getExceptionResponseData( $this->env, $exception, $statusCode );
 		$dev	= (string) ob_get_clean();
 		if( 0 !== ob_get_level() && '' !== trim( $dev ) )
 			$response['dev']	= $dev;

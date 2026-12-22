@@ -74,15 +74,17 @@ class Site extends WebAbstraction implements ApplicationInterface
 		$this->devBuffer	= new OutputBuffer();
 
 		$displayErrors	= $this->env->getConfig()->get( 'system.display.errors' );				//  get error mode from config
-		$displayErrors	= is_null( $displayErrors ) || TRUE === $displayErrors;						//  if not set: enable error display by default
-		error_reporting( $displayErrors ? E_ALL : 0 );										//  set error reporting
+		if( NULL === $displayErrors || filter_var( $displayErrors, FILTER_VALIDATE_BOOL ) )			//  if not set: enable error display by default
+			error_reporting( E_ALL );																//  report all errors, display still depends on PHP configuration
+		else
+			ini_set( 'display_errors', '0' );														//  hide errors, but keep reporting to have them logged
 		try{
 			$this->respond( $this->main() );														//	send rendered result of dispatched controller action
 			$this->logOnComplete();																	//  handle logging after responding
 			$this->env->close();																	//  teardown environment and quit application execution
 			return 0;
 		}
-		catch( Exception $e ){
+		catch( Throwable $e ){
 			if( !headers_sent() )
 				http_response_code( 500 );
 			print( ExceptionPageHelper::render( $this->env, $e ) );

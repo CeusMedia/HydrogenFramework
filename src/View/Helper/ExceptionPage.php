@@ -59,6 +59,18 @@ class ExceptionPage
 	}
 
 	/**
+	 *	Notes exception in PHP error log.
+	 *	Skips stack trace, since its arguments can contain secrets.
+	 *	@access		public
+	 *	@param		Throwable		$e
+	 *	@return		void
+	 */
+	public static function log( Throwable $e ): void
+	{
+		error_log( sprintf( '%s: %s in %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine() ) );
+	}
+
+	/**
 	 *	@access		public
 	 *	@param		Environment		$env		Environment object
 	 *	@param		Throwable		$e			Exception to render page for
@@ -69,8 +81,7 @@ class ExceptionPage
 		if( self::areDetailsAllowed( $env ) )
 			return HtmlExceptionPage::render( $e );
 
-		//  note without stack trace, since its arguments can contain secrets
-		error_log( sprintf( '%s: %s in %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine() ) );
+		self::log( $e );
 
 		$page	= new HtmlPageFrame();
 		$page->setTitle( 'Internal Server Error' );
