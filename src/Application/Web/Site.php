@@ -31,12 +31,12 @@ namespace CeusMedia\HydrogenFramework\Application\Web;
 use CeusMedia\Common\Exception\HTTP\Client as HttpClientException;
 use CeusMedia\Common\Exception\HTTP\Server as HttpServerException;
 use CeusMedia\Common\Net\HTTP\Header\Field as HttpHeaderField;
-use CeusMedia\Common\UI\HTML\Exception\Page as HtmlExceptionPage;
 use CeusMedia\Common\UI\OutputBuffer;
 use CeusMedia\HydrogenFramework\ApplicationInterface;
 use CeusMedia\HydrogenFramework\Application\WebAbstraction;
 use CeusMedia\HydrogenFramework\Dispatcher\General as GeneralDispatcher;
 use CeusMedia\HydrogenFramework\Environment\Resource\Database\PDO;
+use CeusMedia\HydrogenFramework\View\Helper\ExceptionPage as ExceptionPageHelper;
 use CeusMedia\HydrogenFramework\View\Helper\HttpError as HttpErrorHelper;
 use Error;
 use Exception;
@@ -83,7 +83,9 @@ class Site extends WebAbstraction implements ApplicationInterface
 			return 0;
 		}
 		catch( Exception $e ){
-			HtmlExceptionPage::display( $e );
+			if( !headers_sent() )
+				http_response_code( 500 );
+			print( ExceptionPageHelper::render( $this->env, $e ) );
 			return 1;
 		}
 	}
@@ -148,21 +150,22 @@ class Site extends WebAbstraction implements ApplicationInterface
 			$captain->callHook( 'App', 'onException', $this, $payload );
 
 			$response	= $this->env->getResponse();
-			if( $this->env->getRequest()->has( 'showException' ) ){							//  @todo: you need to secure this view by a configurable run mode etc.
-				$response->setBody( HtmlExceptionPage::render( $e ) );								//  fill response with exception page
+			$message	= htmlspecialchars( $e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );	//  message can contain parts of the request
+			if( $request->has( 'showException' ) && ExceptionPageHelper::areDetailsAllowed( $this->env ) ){	//  details are available in development mode, only
+				$response->setBody( ExceptionPageHelper::render( $this->env, $e ) );				//  fill response with exception page
 				$response->setStatus( 500 );													//  indicate HTTP status 500 - internal server error
 				$response->send();																	//  send response
 				exit;																				//  and quit
 			}
 			else if( $this->env->has( 'messenger' ) ){
-				$this->env->getMessenger()?->noteFailure( $e->getMessage() );						//  fill messenger with exception message
+				$this->env->getMessenger()?->noteFailure( $message );								//  fill messenger with exception message
 				$response->setStatus( 500 );													//  indicate HTTP status 500 - internal server error
 				$controller	= trim( $request->get( '__controller' ) ?? '' );
 				if( '' !== $controller && 'index' !== $controller ){								//  a controller has been set
 					header( 'Location: '.$this->env->getBaseUrl() );							//  redirect to home
 					exit;																			//  and quit
 				}
-				$response->setBody( 'Error: '.$e->getMessage() );								//  fill response with exception page
+				$response->setBody( 'Error: '.$message );										//  fill response with exception page
 				$response->send();																	//  send response
 				exit;																				//  and quit
 			}

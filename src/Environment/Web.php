@@ -34,7 +34,6 @@ use CeusMedia\Common\Net\HTTP\Request as HttpRequest;
 use CeusMedia\Common\Net\HTTP\Response as HttpResponse;
 use CeusMedia\Common\Net\HTTP\PartitionSession as HttpPartitionSession;
 use CeusMedia\Common\Net\HTTP\Status as HttpStatus;
-use CeusMedia\Common\UI\HTML\Exception\Page as HtmlExceptionPage;
 use CeusMedia\Common\UI\HTML\Tag as HtmlTag;
 use CeusMedia\Common\UI\HTML\PageFrame as HtmlPageFrame;
 use CeusMedia\HydrogenFramework\Environment;
@@ -43,6 +42,7 @@ use CeusMedia\HydrogenFramework\Environment\Router\Single as SingleRouter;
 use CeusMedia\HydrogenFramework\Environment\Router\Abstraction as AbstractRouter;
 use CeusMedia\HydrogenFramework\Environment\Resource\Messenger as MessengerResource;
 use CeusMedia\HydrogenFramework\Environment\Resource\Page as PageResource;
+use CeusMedia\HydrogenFramework\View\Helper\ExceptionPage as ExceptionPageHelper;
 
 use Exception;
 use Psr\SimpleCache\InvalidArgumentException;
@@ -145,8 +145,11 @@ class Web extends Environment
 			$this->runtime->reach( 'Environment (Web): construction end' );					//  log time of construction
 		}
 		catch( Exception $e ){
-			if( getEnv( 'HTTP_HOST' ) )
-				print( HtmlExceptionPage::render( $e ) );
+			if( getEnv( 'HTTP_HOST' ) || 'cli' !== PHP_SAPI ){										//  never print stack trace to web clients
+				if( !headers_sent() )
+					http_response_code( 500 );
+				print( ExceptionPageHelper::render( $this, $e ) );
+			}
 			else{
 				print( $e->getMessage().PHP_EOL );
 				print( $e->getTraceAsString().PHP_EOL.PHP_EOL );

@@ -395,7 +395,7 @@ class Template
 			$this->env->getLog()?->log( 'error', $message, $this );
 			if( !$this->env->getLog()?->logException( $e, $this ) )
 				throw new RuntimeException( $message, 0, $e  );
-			$this->env->getMessenger()?->noteFailure( $message );
+			$this->env->getMessenger()?->noteFailure( htmlspecialchars( $message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' ) );
 			return '';
 		}
 
