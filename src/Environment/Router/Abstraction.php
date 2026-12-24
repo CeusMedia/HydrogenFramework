@@ -112,6 +112,6 @@ abstract class Abstraction implements RouterInterface
 		if( $this->env instanceof WebEnvironment )
 			if( $request instanceof HttpRequest )
 				$path	= $request->getFromSource( self::$pathKey, 'get' ) ?? '';
-		return [$request, trim( $path )];
+		return [$request, is_string( $path ) ? trim( $path ) : ''];
 	}
 }

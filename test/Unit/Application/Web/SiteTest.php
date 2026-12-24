@@ -88,8 +88,55 @@ class SiteTest extends TestCase
 	public function testRun_api_failingOnInit_doesNotCallAction(): void
 	{
 		$output	= $this->runSite( Environment::MODE_LIVE, ['__controller' => 'api/failing', '__action' => 'run', '__contentOnly' => '1'] );
-		self::assertStringContainsString( 'Denied on init', $output );
+		self::assertStringContainsString( '"status":"exception"', $output );
+		self::assertStringNotContainsString( 'Denied on init', $output );
 		self::assertStringNotContainsString( 'ACTION CALLED', $output );
+	}
+
+	/**
+	 *	@dataProvider	provideInvalidRequests
+	 */
+	public function testRun_invalidParameterTypes_areIgnored( array $request, string $expected = 'Not Found' ): void
+	{
+		$output	= $this->runSite( Environment::MODE_LIVE, $request + ['__contentOnly' => '1'] );
+		self::assertStringContainsString( $expected, $output );
+		self::assertStringNotContainsString( 'TypeError', $output );
+		self::assertStringNotContainsString( 'Internal Server Error', $output );
+	}
+
+	public static function provideInvalidRequests(): array
+	{
+		$missing	= ['__controller' => 'missing'];
+		return [
+			'controller'	=> [['__controller' => ['1']]],
+			'action'		=> [['__controller' => 'index', '__action' => ['1']]],
+			'arguments'		=> [['__controller' => 'html/test', '__action' => 'test', '__arguments' => '1'], 'HTML'],
+			'path'			=> [$missing + ['path' => ['1']]],
+			'language'		=> [$missing + ['switchLanguageTo' => ['1']]],
+		];
+	}
+
+	/**
+	 *	@dataProvider	provideDisplayErrors
+	 */
+	public function testRun_displayErrors( ?string $value, int $display, int $reporting ): void
+	{
+		$config	= NULL === $value ? [] : ['system.display.errors' => $value];
+		$output	= $this->runSite( Environment::MODE_LIVE, ['__controller' => 'missing', '__contentOnly' => '1'], FALSE, [], $config );
+		self::assertStringContainsString( 'DISPLAY:'.$display.' REPORTING:'.$reporting, $output );
+	}
+
+	/**
+	 *	Values are strings, as provided by config file.
+	 */
+	public static function provideDisplayErrors(): array
+	{
+		return [
+			'not set'	=> [NULL, 1, E_ALL],
+			'true'		=> ['1', 1, E_ALL],
+			'false'		=> ['', 0, E_ALL & ~E_DEPRECATED],
+			'"no"'		=> ['no', 0, E_ALL & ~E_DEPRECATED],
+		];
 	}
 
 	/**
@@ -129,13 +176,12 @@ class SiteTest extends TestCase
 	 *	Runs site in own process and returns its standard output.
 	 *	Exception arguments are enabled to have secrets within stack traces.
 	 */
-	protected function runSite( int $mode, array $request, bool $failOnInit = FALSE, array $server = [] ): string
+	protected function runSite( int $mode, array $request, bool $failOnInit = FALSE, array $server = [], array $config = [] ): string
 	{
-		$settings	= ['mode' => $mode, 'request' => $request, 'failOnInit' => $failOnInit, 'server' => $server];
+		$settings	= ['mode' => $mode, 'request' => $request, 'failOnInit' => $failOnInit, 'server' => $server, 'config' => $config];
 		$process	= proc_open( [
 			PHP_BINARY,
 			'-d', 'zend.exception_ignore_args=0',
-			'-d', 'display_errors=0',
 			'-d', 'log_errors=0',
 			dirname( __DIR__, 3 ).'/assets/runSite.php',
 			json_encode( $settings, JSON_THROW_ON_ERROR ),

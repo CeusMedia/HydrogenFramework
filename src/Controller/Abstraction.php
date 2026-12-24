@@ -6,14 +6,17 @@ namespace CeusMedia\HydrogenFramework\Controller;
 use CeusMedia\Common\ADT\Collection\Dictionary;
 use CeusMedia\Common\Alg\Text\CamelCase;
 use CeusMedia\Common\Alg\Obj\Factory as ObjectFactory;
+use CeusMedia\Common\Net\HTTP\Status as HttpStatus;
 use CeusMedia\Common\UI\OutputBuffer;
 use CeusMedia\HydrogenFramework\Environment;
 use CeusMedia\HydrogenFramework\Logic;
 use CeusMedia\HydrogenFramework\Model;
 use CeusMedia\HydrogenFramework\View;
+use CeusMedia\HydrogenFramework\View\Helper\ExceptionPage as ExceptionPageHelper;
 use DomainException;
 use ReflectionException;
 use RuntimeException;
+use Throwable;
 
 /**
  * @property Environment $env;
@@ -94,6 +97,36 @@ abstract class Abstraction
 		if( isset( $this->env ) && $this->env instanceof Environment )
 			return $this->env->getCaptain()->callHook( $resource, $event, $context ?? $this, $payload );
 		return NULL;
+	}
+
+	/**
+	 *	Returns data to respond for an exception, depending on environment mode.
+	 *	File and line are available in development mode, only.
+	 *	The message can contain internals, like SQL statements, and is replaced in live mode (and if mode is unknown).
+	 *	In this case the exception is noted in PHP error log.
+	 *	@access		protected
+	 *	@param		Environment		$env
+	 *	@param		Throwable		$exception
+	 *	@param		integer			$statusCode		HTTP status code of response, used for replacement message
+	 *	@return		array
+	 */
+	protected function getExceptionResponseData( Environment $env, Throwable $exception, int $statusCode ): array
+	{
+		$data	= [
+			'status'	=> 'exception',
+			'code'		=> $exception->getCode(),
+			'message'	=> $exception->getMessage(),
+		];
+		if( ExceptionPageHelper::areDetailsAllowed( $env ) )
+			return $data + [
+				'file'		=> $exception->getFile(),
+				'line'		=> $exception->getLine(),
+			];
+		if( $env->isInLiveMode() || Environment::MODE_UNKNOWN === $env->getMode() ){
+			ExceptionPageHelper::log( $exception );
+			$data['message']	= HttpStatus::getText( HttpStatus::isCode( $statusCode ) ? $statusCode : 500 );
+		}
+		return $data;
 	}
 
 	/**

@@ -48,6 +48,7 @@ use Exception;
 use Psr\SimpleCache\InvalidArgumentException;
 use ReflectionException;
 use RuntimeException;
+use Throwable;
 
 /**
  *	Setup for Resource Environment for Hydrogen Applications.
@@ -144,7 +145,7 @@ class Web extends Environment
 			$this->__onInit();																		//  default callback for construction end
 			$this->runtime->reach( 'Environment (Web): construction end' );					//  log time of construction
 		}
-		catch( Exception $e ){
+		catch( Throwable $e ){
 			if( getEnv( 'HTTP_HOST' ) || 'cli' !== PHP_SAPI ){										//  never print stack trace to web clients
 				if( !headers_sent() )
 					http_response_code( 500 );
@@ -477,6 +478,11 @@ class Web extends Environment
 	{
 		$this->request		= new HttpRequest();
 		$this->request->fromEnv();
+		foreach( ['__controller', '__action'] as $key )												//  ignore routing parameters of invalid type
+			if( !is_string( $this->request->get( $key, '' ) ) )
+				$this->request->remove( $key );
+		if( !is_array( $this->request->get( '__arguments', [] ) ) )
+			$this->request->remove( '__arguments' );
 		$this->runtime->reach( 'env: request' );
 		return $this;
 	}

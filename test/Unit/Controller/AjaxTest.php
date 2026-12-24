@@ -388,6 +388,41 @@ class AjaxTest extends TestCase
 	}
 
 	/**
+	 *	@dataProvider	provideExceptionDetailsByMode
+	 */
+	public function testRespondException_detailsDependOnMode( int $mode, bool $hasMessage, bool $hasFile ): void
+	{
+		$logFile	= (string) tempnam( sys_get_temp_dir(), 'log' );
+		$logBefore	= (string) ini_set( 'error_log', $logFile );
+		$this->env->setMode( $mode );
+		AjaxController::$responseFormat	= AjaxController::RESPONSE_FORMAT_JSON;
+		AjaxController::setResponseStrategy( AjaxController::RESPONSE_STRATEGY_CALLBACK, [$this, 'callbackResponse'] );
+		$this->controller->testRespondException( new \RuntimeException( 'Secret SQL', 3 ), 500 );
+		ini_set( 'error_log', $logBefore );
+		$log	= (string) file_get_contents( $logFile );
+		unlink( $logFile );
+
+		$body	= json_decode( $this->lastResponse->getBody(), TRUE );
+		self::assertSame( 'exception', $body['status'] );
+		self::assertSame( 3, $body['code'] );
+		self::assertSame( $hasMessage ? 'Secret SQL' : 'Internal Server Error', $body['message'] );
+		self::assertSame( $hasFile, isset( $body['file'] ) );
+		self::assertSame( $hasFile, isset( $body['line'] ) );
+		self::assertSame( !$hasMessage, str_contains( $log, 'Secret SQL' ) );
+	}
+
+	public static function provideExceptionDetailsByMode(): array
+	{
+		return [
+			'unknown'	=> [Environment::MODE_UNKNOWN, FALSE, FALSE],
+			'live'		=> [Environment::MODE_LIVE, FALSE, FALSE],
+			'stage'		=> [Environment::MODE_STAGE, TRUE, FALSE],
+			'test'		=> [Environment::MODE_TEST, TRUE, FALSE],
+			'dev'		=> [Environment::MODE_DEV, TRUE, TRUE],
+		];
+	}
+
+	/**
 	 *	@dataProvider	provideOriginHeaders
 	 */
 	public function testIsSameOrigin( bool $expected, array $headers ): void

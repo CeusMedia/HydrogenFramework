@@ -302,13 +302,7 @@ abstract class Ajax extends Abstraction
 	 */
 	protected function respondException( Throwable $exception, int $statusCode = 500, ?string $mimeType = NULL ): int
 	{
-		$response	= [
-			'status'	=> 'exception',
-			'code'		=> $exception->getCode(),
-			'message'	=> $exception->getMessage(),
-			'file'		=> $exception->getFile(),
-			'line'		=> $exception->getLine(),
-		];
+		$response	= $this->getExceptionResponseData( $this->env, $exception, $statusCode );
 		if( NULL !== $this->devBuffer && $this->devBuffer->isOpen() && $this->devBuffer->has() )
 			$response['dev']	= trim( $this->devBuffer->get() );
 

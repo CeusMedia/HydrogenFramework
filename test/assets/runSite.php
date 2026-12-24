@@ -6,6 +6,7 @@
  *	- mode:			environment mode, see Environment::MODES
  *	- request:		map of request parameters
  *	- server:		map of additional server variables, like HTTP headers
+ *	- config:		map of config pairs to set before running site
  *	- failOnInit:	flag: throw exception during construction of environment
  */
 
@@ -21,6 +22,8 @@ require_once dirname( __DIR__, 2 ).'/vendor/autoload.php';
 $settings	= json_decode( $argv[1], TRUE, 512, JSON_THROW_ON_ERROR );
 $_GET		= $settings['request'] ?? [];
 $_SERVER	= array_merge( $_SERVER, $settings['server'] ?? [] );
+ini_set( 'display_errors', '1' );
+error_reporting( E_ALL & ~E_DEPRECATED );
 putenv( 'HTTP_HOST=localhost' );
 putenv( 'HTTP_ACCEPT=text/html' );
 
@@ -87,7 +90,14 @@ RunSiteEnvironment::$failOnInit	= $settings['failOnInit'] ?? FALSE;
 Loader::create( 'php', __DIR__.'/app/classes' )->register();
 $env	= new RunSiteEnvironment( ['pathApp' => '', 'uri' => __DIR__.'/app/', 'isTest' => TRUE] );
 
+foreach( $settings['config'] ?? [] as $key => $value )
+	$env->getConfig()->set( $key, $value );
+
 register_shutdown_function( static function() use ( $env ): void {
-	print( PHP_EOL.'MESSAGES:'.$env->getMessenger()?->buildMessages() );
+	print( PHP_EOL.'DISPLAY:'.(int) ini_get( 'display_errors' ).' REPORTING:'.error_reporting() );
+	try{
+		print( PHP_EOL.'MESSAGES:'.$env->getMessenger()?->buildMessages() );
+	}
+	catch( DomainException ){}													//  environment has been closed after regular run
 } );
 ( new Site( $env ) )->run();

@@ -298,7 +298,8 @@ class Language
 		if( !$this->env->has( 'session' ) )
 			return FALSE;
 
-		$switchTo	= trim( $this->env->getRequest()->get( 'switchLanguageTo', '' ) );
+		$switchTo	= $this->env->getRequest()->get( 'switchLanguageTo', '' );
+		$switchTo	= is_string( $switchTo ) ? trim( $switchTo ) : '';
 		if( '' === $switchTo || !$this->isAllowedLanguage( $switchTo ) )
 			return FALSE;
 
