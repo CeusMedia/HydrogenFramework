@@ -10,6 +10,7 @@ use CeusMedia\HydrogenFramework\Environment\Resource\Module\Definition as Module
 use CeusMedia\HydrogenFramework\Environment\Resource\Module\Definition\Hook as HookDefinition;
 use CeusMedia\HydrogenFramework\Environment\Web as WebEnvironment;
 use CeusMedia\HydrogenFramework\Hook;
+use CeusMedia\HydrogenFramework\View\Helper\ExceptionPage;
 use CeusMedia\HydrogenFrameworkUnitTest\Environment\TestCase;
 use RuntimeException;
 
@@ -124,6 +125,23 @@ class CaptainTest extends TestCase
 			'Fetching resource event hook Module_Second&gt;&gt;Test&gt;&gt;event failed: '.$error,
 			'Call on event event@Test hooked by module Module_Second failed: '.$error,
 		], $messages );
+	}
+
+	/**
+	 *	@dataProvider	provideFailingMethods
+	 */
+	public function testCallHook_failing_hidesMessageInLiveMode( string $method ): void
+	{
+		$messenger	= $this->useWebEnvironmentWithMessenger();
+		$this->addModule( 'Module_First', $method );
+		$this->env->setMode( WebEnvironment::MODE_LIVE );
+		$logBefore	= (string) ini_set( 'error_log', '/dev/null' );
+		self::assertFalse( $this->callHook() );
+		ini_set( 'error_log', $logBefore );
+
+		$messages	= array_column( $messenger->getMessages(), 'message' );
+		$messenger->clear();
+		self::assertSame( [ExceptionPage::$neutralMessage], array_values( array_unique( $messages ) ) );
 	}
 
 	public function testCallHook_printing_notesEscapedOutput(): void

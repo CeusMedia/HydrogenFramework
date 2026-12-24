@@ -6,6 +6,7 @@ namespace CeusMedia\HydrogenFrameworkUnitTest\View\Helper;
 use CeusMedia\HydrogenFramework\Environment;
 use CeusMedia\HydrogenFramework\Environment\Web as WebEnvironment;
 use CeusMedia\HydrogenFramework\View;
+use CeusMedia\HydrogenFramework\View\Helper\ExceptionPage;
 use CeusMedia\HydrogenFramework\View\Helper\Template as TemplateHelper;
 use PHPUnit\Framework\TestCase;
 use ReflectionException;
@@ -56,11 +57,32 @@ class TemplateTest extends TestCase
 
 	public function testRender_failing_notesEscapedMessage(): void
 	{
+		$messages	= $this->renderFailingTemplate( WebEnvironment::MODE_TEST );
+		self::assertCount( 1, $messages );
+		self::assertStringStartsWith( 'Rendering template file &quot;', $messages[0] );
+		self::assertStringEndsWith( 'failed: Failed: &lt;img src=x onerror=&quot;alert(1)&quot;&gt;', $messages[0] );
+	}
+
+	public function testRender_failing_hidesMessageInLiveMode(): void
+	{
+		$logFile	= (string) tempnam( sys_get_temp_dir(), 'log' );
+		$logBefore	= (string) ini_set( 'error_log', $logFile );
+		$messages	= $this->renderFailingTemplate( WebEnvironment::MODE_LIVE );
+		ini_set( 'error_log', $logBefore );
+		$log		= (string) file_get_contents( $logFile );
+		unlink( $logFile );
+		self::assertSame( [ExceptionPage::$neutralMessage], $messages );
+		self::assertStringContainsString( 'Failed: <img src=x', $log );
+	}
+
+	protected function renderFailingTemplate( int $mode ): array
+	{
 		$pathLogs	= $this->baseTestPath.'assets/app/logs';							//  ignored by git, but needed for logging
 		if( !is_dir( $pathLogs ) )
 			mkdir( $pathLogs );
 
 		$env		= $this->createWebEnvironment();
+		$env->setMode( $mode );
 		$messenger	= $env->getMessenger();
 		self::assertNotNull( $messenger );
 		$messenger->enable( TRUE );													//  disabled by default, if response is not HTML
@@ -74,9 +96,7 @@ class TemplateTest extends TestCase
 
 		$messages	= array_column( $messenger->getMessages(), 'message' );
 		$messenger->clear();
-		self::assertCount( 1, $messages );
-		self::assertStringStartsWith( 'Rendering template file &quot;', $messages[0] );
-		self::assertStringEndsWith( 'failed: Failed: &lt;img src=x onerror=&quot;alert(1)&quot;&gt;', $messages[0] );
+		return $messages;
 	}
 
 	protected function createEnvironment(): Environment

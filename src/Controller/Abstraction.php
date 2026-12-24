@@ -122,7 +122,7 @@ abstract class Abstraction
 				'file'		=> $exception->getFile(),
 				'line'		=> $exception->getLine(),
 			];
-		if( $env->isInLiveMode() || Environment::MODE_UNKNOWN === $env->getMode() ){
+		if( !ExceptionPageHelper::areMessagesAllowed( $env ) ){
 			ExceptionPageHelper::log( $exception );
 			$data['message']	= HttpStatus::getText( HttpStatus::isCode( $statusCode ) ? $statusCode : 500 );
 		}

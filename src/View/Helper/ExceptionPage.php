@@ -46,6 +46,9 @@ use Throwable;
  */
 class ExceptionPage
 {
+	/**	@var	string		$neutralMessage		Text to show instead of exception message, if not allowed */
+	public static string $neutralMessage	= 'The request could not be processed. Please try again later.';
+
 	/**
 	 *	Indicates whether exception details may be shown to the client.
 	 *	This is FALSE as long as the environment has not detected its mode.
@@ -56,6 +59,35 @@ class ExceptionPage
 	public static function areDetailsAllowed( Environment $env ): bool
 	{
 		return $env->isInDevMode() && !$env->isInLiveMode();
+	}
+
+	/**
+	 *	Indicates whether exception messages may be shown to the client.
+	 *	They can contain internals, like SQL statements or paths, and are hidden in live mode (and if mode is unknown).
+	 *	@access		public
+	 *	@param		Environment		$env		Environment object
+	 *	@return		bool
+	 */
+	public static function areMessagesAllowed( Environment $env ): bool
+	{
+		return !$env->isInLiveMode() && Environment::MODE_UNKNOWN !== $env->getMode();
+	}
+
+	/**
+	 *	Returns message to show to the client for an exception, not escaped.
+	 *	If messages are not allowed, the exception is noted in PHP error log and a neutral text is returned.
+	 *	@access		public
+	 *	@param		Environment		$env		Environment object
+	 *	@param		Throwable		$e			Exception to get message for
+	 *	@param		string|NULL		$message	Message to use instead of exception message, if allowed
+	 *	@return		string
+	 */
+	public static function getVisibleMessage( Environment $env, Throwable $e, ?string $message = NULL ): string
+	{
+		if( self::areMessagesAllowed( $env ) )
+			return $message ?? $e->getMessage();
+		self::log( $e );
+		return self::$neutralMessage;
 	}
 
 	/**
@@ -86,7 +118,7 @@ class ExceptionPage
 		$page	= new HtmlPageFrame();
 		$page->setTitle( 'Internal Server Error' );
 		$page->addBody( HtmlTag::create( 'h2', 'Internal Server Error' ) );
-		$page->addBody( HtmlTag::create( 'p', 'The request could not be processed. Please try again later.' ) );
+		$page->addBody( HtmlTag::create( 'p', self::$neutralMessage ) );
 		return $page->build();
 	}
 }

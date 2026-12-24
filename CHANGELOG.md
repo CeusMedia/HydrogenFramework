@@ -3,6 +3,11 @@
 Compiled from the commit history and grouped by release tag, newest first.
 Commits without details (like "Fix bug."), cleanups and version updates are summarized or left out.
 
+## Unreleased
+
+### Security
+- Show neutral text instead of exception messages on pages in live mode and note the exception in PHP error log. This applies to page controllers, hooks and templates.
+
 ## 1.1.2 (2026-12-24)
 
 ### Security

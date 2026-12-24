@@ -19,6 +19,7 @@ use CeusMedia\HydrogenFramework\Environment;
 use CeusMedia\HydrogenFramework\Environment\Resource\Module\Definition as ModuleDefinition;
 use CeusMedia\HydrogenFramework\Environment\Resource\Module\Definition\Hook as ModuleHookDefinition;
 use CeusMedia\HydrogenFramework\Hook;
+use CeusMedia\HydrogenFramework\View\Helper\ExceptionPage as ExceptionPageHelper;
 use DomainException;
 use Exception;
 use ReflectionException;
@@ -351,6 +352,8 @@ class Captain
 					$this->handleExceptionOfResourceEventHookCall( $e, $resource, $event, $module );
 					if( $this->env->has( 'messenger' ) ){
 						$message	= vsprintf( 'Call on event %3$s@%2$s hooked by module %1$s failed: %4$s', $messageParams );
+						if( !ExceptionPageHelper::areMessagesAllowed( $this->env ) )						//  has been noted and logged already
+							$message	= ExceptionPageHelper::$neutralMessage;
 						$this->env->getMessenger()?->noteFailure( htmlspecialchars( $message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' ) );
 						$this->env->getLog()?->logException( $e );
 					} else
@@ -383,6 +386,7 @@ class Captain
 		$message	= sprintf( $message, $module?->id ?? 'unknown', $resource, $event, $e->getMessage() );
 		if( !$this->env->has( 'messenger' ) )
 			throw new RuntimeException( $message, 0, $e );
+		$message	= ExceptionPageHelper::getVisibleMessage( $this->env, $e, $message );
 		$this->env->getMessenger()?->noteFailure( htmlspecialchars( $message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' ) );
 	}
 
