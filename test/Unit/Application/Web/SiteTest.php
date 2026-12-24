@@ -117,6 +117,32 @@ class SiteTest extends TestCase
 	}
 
 	/**
+	 *	@dataProvider	provideHosts
+	 */
+	public function testRun_hosts( bool $isAllowed, string $host, array $config ): void
+	{
+		$output	= $this->runSite( Environment::MODE_LIVE, ['__controller' => 'missing', '__contentOnly' => '1'], FALSE, ['HTTP_HOST' => $host], $config );
+		if( $isAllowed )
+			self::assertStringContainsString( 'Not Found', $output );
+		else
+			self::assertSame( 'Bad Request: Unknown host', $output );
+	}
+
+	public static function provideHosts(): array
+	{
+		$hosts	= ['app.hosts' => 'example.org, *.example.org'];
+		return [
+			'not configured'	=> [TRUE, 'evil.example', []],
+			'empty'				=> [TRUE, 'evil.example', ['app.hosts' => ' ']],
+			'allowed'			=> [TRUE, 'example.org:8080', $hosts],
+			'no host'			=> [TRUE, '', $hosts],
+			'denied'			=> [FALSE, 'evil.example', $hosts],
+			'as array'			=> [FALSE, 'evil.example', ['app.hosts' => ['example.org']]],
+			'only separator'	=> [FALSE, 'example.org', ['app.hosts' => ',']],
+		];
+	}
+
+	/**
 	 *	@dataProvider	provideSessionCookieSettings
 	 */
 	public function testRun_sessionCookie( string $https, array $config, bool $httpOnly, bool $secure, string $sameSite ): void
