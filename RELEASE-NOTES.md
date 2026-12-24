@@ -1,6 +1,6 @@
-# Release Notes (draft)
+# Release Notes
 
-Applies to **1.0.3** (PHP 8.1+, since 1.0.2) and **1.1.2** (PHP 8.3+, since 1.1.1).
+Released on 2026-12-24. Applies to **1.0.3** (PHP 8.1+, since 1.0.2) and **1.1.2** (PHP 8.3+, since 1.1.1).
 Both releases contain the same changes.
 
 This release closes several security issues. An update is recommended for all applications.
