@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace CeusMedia\HydrogenFrameworkUnitTest\Environment\Resource;
 
 use CeusMedia\HydrogenFramework\Environment\Resource\Captain;
+use CeusMedia\HydrogenFramework\Environment\Resource\Module\Definition as ModuleDefinition;
 use CeusMedia\HydrogenFramework\Environment\Resource\Module\Definition\Hook as HookDefinition;
+use CeusMedia\HydrogenFramework\Environment\Web as WebEnvironment;
 use CeusMedia\HydrogenFramework\Hook;
 use CeusMedia\HydrogenFrameworkUnitTest\Environment\TestCase;
 use RuntimeException;
@@ -93,11 +95,53 @@ class CaptainTest extends TestCase
 		self::assertSame( 'outer', $content );
 	}
 
+	/**
+	 *	@dataProvider	provideFailingMethods
+	 */
+	public function testCallHook_failing_reportsModuleOfFailingHook( string $method ): void
+	{
+		$this->addModule( 'Module_First', 'returnFalse' );
+		$this->addModule( 'Module_Second', $method );
+		$this->expectException( RuntimeException::class );
+		$this->expectExceptionMessage( 'Fetching resource event hook Module_Second>>Test>>event failed: ' );
+		$this->callHook();
+	}
+
+	/**
+	 *	@dataProvider	provideFailingMethods
+	 */
+	public function testCallHook_failing_notesEscapedMessage( string $method, string $error ): void
+	{
+		$this->env	= new WebEnvironment( [
+			'pathApp'	=> '',
+			'uri'		=> $this->baseTestPath.'assets/app/',
+			'isTest'	=> TRUE,
+		] );
+		$this->env->setMode( WebEnvironment::MODE_TEST );
+		$this->captain	= $this->env->getCaptain();
+		$this->captain->setLogCalls( FALSE );
+		$messenger	= $this->env->getMessenger();
+		self::assertNotNull( $messenger );
+		$messenger->enable( TRUE );													//  disabled by default, if response is not HTML
+		$messenger->clear();
+
+		$this->addModule( 'Module_First', 'returnFalse' );
+		$this->addModule( 'Module_Second', $method );
+		self::assertFalse( $this->callHook() );
+
+		$messages	= array_column( $messenger->getMessages(), 'message' );
+		$messenger->clear();
+		self::assertSame( [
+			'Fetching resource event hook Module_Second&gt;&gt;Test&gt;&gt;event failed: '.$error,
+			'Call on event event@Test hooked by module Module_Second failed: '.$error,
+		], $messages );
+	}
+
 	public static function provideFailingMethods(): array
 	{
 		return [
-			'method is missing'			=> ['notExisting'],
-			'method throws exception'	=> ['fail'],
+			'method is missing'			=> ['notExisting', 'Hook handling function '.CaptainTestHook::class.'::notExisting is not existing'],
+			'method throws exception'	=> ['fail', 'Test &lt;b&gt;'],
 		];
 	}
 
@@ -114,6 +158,14 @@ class CaptainTest extends TestCase
 	{
 		$payload	= [];
 		return $this->captain->callHook( 'Test', 'event', $this, $payload );
+	}
+
+	protected function addModule( string $moduleId, string $method ): void
+	{
+		$module	= new ModuleDefinition( $moduleId, '1.0', '' );
+		$module->isActive	= TRUE;
+		$module->addHook( new HookDefinition( CaptainTestHook::class.'::'.$method, 'Test', 'event' ) );
+		$this->env->getModules()->add( $module );
 	}
 
 	protected function register( string $method, int $level = Captain::LEVEL_MID ): void
@@ -155,7 +207,7 @@ class CaptainTestHook extends Hook
 	public function fail(): bool
 	{
 		print( 'inner' );
-		throw new RuntimeException( 'Test' );
+		throw new RuntimeException( 'Test <b>' );
 	}
 
 	public function callSameEvent(): bool

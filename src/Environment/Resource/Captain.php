@@ -309,7 +309,11 @@ class Captain
 				$event		= $hook->event;
 				$function	= $hook->function;
 				$bufferLevel	= ob_get_level();														//  remember output buffer level before hook
+				$module		= NULL;																		//  forget module of hook before
 				try {
+					/** @var ?ModuleDefinition $module */
+					$module		= $this->env->getModules()->get( $hook->moduleId, TRUE, FALSE );
+
 					$callback	= explode( "::", $function );
 					if( !preg_match( $regexMethod, $function ) )
 						throw new RuntimeException( 'Format of hook function is invalid or outdated' );
@@ -326,8 +330,6 @@ class Captain
 					$hookObject	= Factory::createObject( $callback[0], [$this->env, $context] );
 					$hookObject->setPayload( $payload );
 
-					/** @var ?ModuleDefinition $module */
-					$module		= $this->env->getModules()->get( $hook->moduleId, TRUE, FALSE );
 					if( NULL !== $module )
 						$hookObject->setModule( $module );
 
@@ -346,9 +348,9 @@ class Captain
 					while( ob_get_level() > $bufferLevel )											//  close only output buffers opened since then
 						ob_end_clean();
 					$messageParams	= [$module?->id ?? 'unknown', $resource, $event, $e->getMessage()];
-					$this->handleExceptionOfResourceEventHookCall( $e, $resource, $event, $module ?? NULL );
+					$this->handleExceptionOfResourceEventHookCall( $e, $resource, $event, $module );
 					if( $this->env->has( 'messenger' ) ){
-						$message	= vsprintf( 'Call on event %s@%s hooked by module %s failed: %s', $messageParams );
+						$message	= vsprintf( 'Call on event %3$s@%2$s hooked by module %1$s failed: %4$s', $messageParams );
 						$this->env->getMessenger()?->noteFailure( htmlspecialchars( $message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' ) );
 						$this->env->getLog()?->logException( $e );
 					} else
