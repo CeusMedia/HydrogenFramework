@@ -112,7 +112,18 @@ class ExceptionPage
 	{
 		if( self::areDetailsAllowed( $env ) )
 			return HtmlExceptionPage::render( $e );
+		return self::renderNeutral( $e );
+	}
 
+	/**
+	 *	Renders page without any information about the exception, which is noted in PHP error log.
+	 *	Can be used if there is no environment (yet).
+	 *	@access		public
+	 *	@param		Throwable		$e			Exception to render page for
+	 *	@return		string
+	 */
+	public static function renderNeutral( Throwable $e ): string
+	{
 		self::log( $e );
 
 		$page	= new HtmlPageFrame();

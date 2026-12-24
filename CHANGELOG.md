@@ -7,6 +7,8 @@ Commits without details (like "Fix bug."), cleanups and version updates are summ
 
 ### Security
 - Show neutral text instead of exception messages on pages in live mode and note the exception in PHP error log. This applies to page controllers, hooks and templates.
+- Hide paths of missing language files in live mode.
+- Web runner: show details of exceptions on start only if `displayErrors` is enabled, respond with status 500 and handle PHP errors, too.
 
 ## 1.1.2 (2026-12-24)
 

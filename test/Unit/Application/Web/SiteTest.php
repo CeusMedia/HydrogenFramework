@@ -45,6 +45,18 @@ class SiteTest extends TestCase
 		self::assertStringNotContainsString( 'Failed: ', $output );
 	}
 
+	public function testRun_missingLanguageFile_showsPathOutsideLiveModeOnly(): void
+	{
+		$message	= 'Invalid language file "main"';
+		$output		= $this->runSite( Environment::MODE_TEST, $this->getFailingRequest() );
+		self::assertStringContainsString( $message.' (', $output );
+		self::assertStringContainsString( 'locales/de/main.ini', $output );
+
+		$output		= $this->runSite( Environment::MODE_LIVE, $this->getFailingRequest() );
+		self::assertStringContainsString( $message.'<', $output );
+		self::assertStringNotContainsString( 'locales/de/main.ini', $output );
+	}
+
 	public static function provideModesWithoutMessage(): array
 	{
 		return [

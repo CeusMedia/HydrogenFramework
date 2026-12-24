@@ -6,13 +6,15 @@ use CeusMedia\Common\Loader;
 use CeusMedia\Common\UI\HTML\Exception\Page as ExceptionPage;
 use CeusMedia\HydrogenFramework\Application\Web\Site as WebApp;
 use CeusMedia\HydrogenFramework\Environment\Web as WebEnvironment;
-use Exception;
+use CeusMedia\HydrogenFramework\View\Helper\ExceptionPage as ExceptionPageHelper;
 use ErrorException;
+use Throwable;
 
 class Web
 {
 	public ?int $errorReporting				= NULL;
 
+	/** @var bool|NULL $displayErrors Flag: show PHP errors and details of exceptions on start, for development only */
 	public ?bool $displayErrors				= NULL;
 
 	public bool $catchErrors				= FALSE;
@@ -40,8 +42,13 @@ class Web
 			$app	= new WebApp();												//  create default website application instance
 			$app->run();														//  and run it
 		}
-		catch( Exception $t ){													//  an uncaught exception happened
-			ExceptionPage::display( $t );										//  display report page with call stack
+		catch( Throwable $t ){													//  an uncaught exception happened
+			if( !headers_sent() )
+				http_response_code( 500 );
+			if( TRUE === $this->displayErrors )
+				ExceptionPage::display( $t );									//  display report page with call stack
+			else																//  mode of environment is not known here
+				print( ExceptionPageHelper::renderNeutral( $t ) );				//  display neutral page and note exception in error log
 		}
 	}
 
