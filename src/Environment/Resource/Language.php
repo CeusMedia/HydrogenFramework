@@ -32,6 +32,7 @@ use CeusMedia\Common\FS\File\INI\Reader as IniFileReader;
 use CeusMedia\Common\FS\File\Reader as FileReader;
 use CeusMedia\Common\FS\Folder\Lister as FolderLister;
 use CeusMedia\HydrogenFramework\Environment;
+use CeusMedia\HydrogenFramework\View\Helper\ExceptionPage as ExceptionPageHelper;
 
 use ReflectionException;
 use RuntimeException;
@@ -257,8 +258,13 @@ class Language
 			$message	= 'Invalid language file "'.$topic.'" ('.$fileName.')';
 			if( $strict )
 				throw new RuntimeException( $message, 221 );
-			if( $force && $this->env->has( 'messenger' ) )
+			if( $force && $this->env->has( 'messenger' ) ){
+				if( !ExceptionPageHelper::areMessagesAllowed( $this->env ) ){						//  do not show path to visitors
+					error_log( $message );
+					$message	= 'Invalid language file "'.$topic.'"';
+				}
 				$this->env->getMessenger()?->noteFailure( $message );
+			}
 		}
 		$this->env->getRuntime()->reach( 'Resource_Language: end' );
 		return $data;

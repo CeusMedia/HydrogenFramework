@@ -152,7 +152,6 @@ class Site extends WebAbstraction implements ApplicationInterface
 			$captain->callHook( 'App', 'onException', $this, $payload );
 
 			$response	= $this->env->getResponse();
-			$message	= htmlspecialchars( $e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );	//  message can contain parts of the request
 			if( $request->has( 'showException' ) && ExceptionPageHelper::areDetailsAllowed( $this->env ) ){	//  details are available in development mode, only
 				$response->setBody( ExceptionPageHelper::render( $this->env, $e ) );				//  fill response with exception page
 				$response->setStatus( 500 );													//  indicate HTTP status 500 - internal server error
@@ -160,6 +159,8 @@ class Site extends WebAbstraction implements ApplicationInterface
 				exit;																				//  and quit
 			}
 			else if( $this->env->has( 'messenger' ) ){
+				$message	= ExceptionPageHelper::getVisibleMessage( $this->env, $e );					//  neutral message in live mode
+				$message	= htmlspecialchars( $message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );			//  message can contain parts of the request
 				$this->env->getMessenger()?->noteFailure( $message );								//  fill messenger with exception message
 				$response->setStatus( 500 );													//  indicate HTTP status 500 - internal server error
 				$controller	= trim( $request->get( '__controller' ) ?? '' );

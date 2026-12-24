@@ -28,10 +28,42 @@ class SiteTest extends TestCase
 
 	public function testRun_exception_escapesMessageInBodyAndMessenger(): void
 	{
-		$output	= $this->runSite( Environment::MODE_LIVE, $this->getFailingRequest() );
+		$output	= $this->runSite( Environment::MODE_TEST, $this->getFailingRequest() );
 		self::assertStringContainsString( 'Error: Failed: &lt;img src=x', $output );
 		self::assertMatchesRegularExpression( '/MESSAGES:.*Failed: &lt;img src=x/s', $output );
 		self::assertStringNotContainsString( '<img', $output );
+	}
+
+	/**
+	 *	@dataProvider	provideModesWithoutMessage
+	 */
+	public function testRun_exception_hidesMessageInLiveMode( int $mode ): void
+	{
+		$output	= $this->runSite( $mode, $this->getFailingRequest() );
+		self::assertStringContainsString( 'Error: The request could not be processed.', $output );
+		self::assertMatchesRegularExpression( '/MESSAGES:.*The request could not be processed\./s', $output );
+		self::assertStringNotContainsString( 'Failed: ', $output );
+	}
+
+	public function testRun_missingLanguageFile_showsPathOutsideLiveModeOnly(): void
+	{
+		$message	= 'Invalid language file "main"';
+		$output		= $this->runSite( Environment::MODE_TEST, $this->getFailingRequest() );
+		self::assertStringContainsString( $message.' (', $output );
+		self::assertStringContainsString( 'locales/de/main.ini', $output );
+
+		$output		= $this->runSite( Environment::MODE_LIVE, $this->getFailingRequest() );
+		self::assertStringContainsString( $message.'<', $output );
+		self::assertStringNotContainsString( 'locales/de/main.ini', $output );
+	}
+
+	public static function provideModesWithoutMessage(): array
+	{
+		return [
+			'unknown'	=> [Environment::MODE_UNKNOWN],
+			'live'		=> [Environment::MODE_LIVE],
+			'live+dev'	=> [Environment::MODE_LIVE | Environment::MODE_DEV],
+		];
 	}
 
 	/**
@@ -40,7 +72,7 @@ class SiteTest extends TestCase
 	public function testRun_showException_hidesDetailsOutsideDevMode( int $mode ): void
 	{
 		$output	= $this->runSite( $mode, $this->getFailingRequest() + ['showException' => '1'] );
-		self::assertStringContainsString( 'Error: Failed: ', $output );
+		self::assertStringContainsString( 'Error: ', $output );
 		self::assertStringNotContainsString( 'exception-file', $output );
 		self::assertStringNotContainsString( 'runSite', $output );
 	}
