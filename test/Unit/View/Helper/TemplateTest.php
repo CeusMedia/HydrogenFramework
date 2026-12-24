@@ -54,6 +54,31 @@ class TemplateTest extends TestCase
 		self::assertEquals( 'UnitTest', $this->helper->render() );
 	}
 
+	public function testRender_failing_notesEscapedMessage(): void
+	{
+		$pathLogs	= $this->baseTestPath.'assets/app/logs';							//  ignored by git, but needed for logging
+		if( !is_dir( $pathLogs ) )
+			mkdir( $pathLogs );
+
+		$env		= $this->createWebEnvironment();
+		$messenger	= $env->getMessenger();
+		self::assertNotNull( $messenger );
+		$messenger->enable( TRUE );													//  disabled by default, if response is not HTML
+		$messenger->clear();
+
+		$level		= ob_get_level();
+		$helper		= new TemplateHelper( $env );
+		$helper->setTemplateKey( 'test/failing.php' );
+		self::assertSame( '', $helper->render() );
+		self::assertSame( $level, ob_get_level() );
+
+		$messages	= array_column( $messenger->getMessages(), 'message' );
+		$messenger->clear();
+		self::assertCount( 1, $messages );
+		self::assertStringStartsWith( 'Rendering template file &quot;', $messages[0] );
+		self::assertStringEndsWith( 'failed: Failed: &lt;img src=x onerror=&quot;alert(1)&quot;&gt;', $messages[0] );
+	}
+
 	protected function createEnvironment(): Environment
 	{
 		$baseTestPath= dirname( __DIR__, 3 ).'/';
