@@ -24,7 +24,7 @@ $_GET		= $settings['request'] ?? [];
 $_SERVER	= array_merge( $_SERVER, $settings['server'] ?? [] );
 ini_set( 'display_errors', '1' );
 error_reporting( E_ALL & ~E_DEPRECATED );
-putenv( 'HTTP_HOST=localhost' );
+putenv( 'HTTP_HOST='.( $settings['server']['HTTP_HOST'] ?? 'localhost' ) );
 putenv( 'HTTP_ACCEPT=text/html' );
 putenv( 'HTTPS='.( $settings['server']['HTTPS'] ?? '' ) );
 
@@ -67,12 +67,11 @@ class RunSiteEnvironment extends WebEnvironment
 	public static bool $failOnInit	= FALSE;
 	public static array $testConfig	= [];
 
-	protected function initConfiguration(): static
+	protected function checkRequestedHost(): void
 	{
-		parent::initConfiguration();
-		foreach( self::$testConfig as $key => $value )
+		foreach( self::$testConfig as $key => $value )								//  first call after loading config file
 			$this->config->set( $key, $value );
-		return $this;
+		parent::checkRequestedHost();
 	}
 
 	protected function detectMode(): static

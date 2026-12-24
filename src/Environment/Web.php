@@ -338,6 +338,60 @@ class Web extends Environment
 	//  --  PROTECTED  --  //
 
 	/**
+	 *	Denies request with HTTP status 400 if requested host is not allowed.
+	 *	The host header is sent by the client and used to build URLs, for example if app.base.url is not set.
+	 *	Allowed hosts can be configured in main config file by app.hosts, as list separated by comma.
+	 *	Example: app.hosts = "example.org, *.example.org"
+	 *	All hosts are allowed if app.hosts is not set or empty.
+	 *	Does nothing if there is no requested host, for example on console.
+	 *	@access		protected
+	 *	@return		void
+	 */
+	protected function checkRequestedHost(): void
+	{
+		$allowed	= $this->config->get( 'app.hosts' ) ?? '';
+		$allowed	= is_array( $allowed ) ? join( ',', $allowed ) : (string) $allowed;
+		$host		= (string) getEnv( 'HTTP_HOST' );
+		if( '' === trim( $allowed ) || '' === $host )
+			return;
+		if( static::isHostInList( $host, explode( ',', $allowed ) ) )
+			return;
+
+		error_log( 'Request denied, host is not in app.hosts: '.json_encode( substr( $host, 0, 100 ), JSON_INVALID_UTF8_SUBSTITUTE ) );
+		if( !headers_sent() ){
+			http_response_code( 400 );
+			header( 'Content-Type: text/plain; charset=utf-8' );
+		}
+		print( 'Bad Request: Unknown host' );
+		exit;
+	}
+
+	/**
+	 *	Indicates whether a requested host matches one of a list of hosts.
+	 *	Port and letter case are ignored.
+	 *	A list item starting with "*." matches all subdomains, but not the domain itself.
+	 *	@access		protected
+	 *	@param		string			$host		Host as sent by client, may contain port
+	 *	@param		array<string>	$list		List of host names, without port
+	 *	@return		bool
+	 */
+	protected static function isHostInList( string $host, array $list ): bool
+	{
+		if( 1 !== preg_match( '/^(\[[0-9a-f:.]+]|[a-z0-9._-]+)(:\d{1,5})?$/iD', $host, $matches ) )		//  not a valid host
+			return FALSE;
+		$host	= strtolower( $matches[1] );
+		foreach( $list as $item ){
+			$item	= strtolower( trim( $item ) );
+			if( $item === $host )
+				return TRUE;
+			if( str_starts_with( $item, '*.' ) && strlen( $item ) > 2 )
+				if( str_ends_with( $host, substr( $item, 1 ) ) && strlen( $host ) >= strlen( $item ) )
+					return TRUE;
+		}
+		return FALSE;
+	}
+
+	/**
 	 *	Sets security attributes of session cookie, before session is started.
 	 *	Can be configured in main config file by:
 	 *	- session.cookie.httponly	hide cookie from JavaScript (default: yes)
@@ -434,6 +488,7 @@ class Web extends Environment
 	protected function initConfiguration(): static
 	{
 		parent::initConfiguration();
+		$this->checkRequestedHost();																//  before using host for file name of host based config
 
 		/*  -- HOST BASED CONFIG  --  */
 //		$configHost	= self::$defaultPaths['config'].getEnv( 'HTTP_HOST' ).'.ini';
