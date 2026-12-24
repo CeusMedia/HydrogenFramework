@@ -409,8 +409,10 @@ class Captain
 		if( !$this->env->has( 'messenger' ) )
 			throw new RuntimeException( $stdout );
 		$this->env->getMessenger()?->noteNotice( vsprintf(
-			'Call on event %2$s@%1$s hooked by module %3$s reported: <xmp>%4$s</xmp>',
-			[$resource, $event, $module?->id ?? 'unknown', $stdout]
+			'Call on event %2$s@%1$s hooked by module %3$s reported: <pre>%4$s</pre>',
+			array_map( static function( string $value ): string{
+				return htmlspecialchars( $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+			}, [$resource, $event, $module?->id ?? 'unknown', $stdout] )
 		) );
 	}
 }
