@@ -1,0 +1,67 @@
+name: Tests
+
+on:
+  push:
+    branches: ['*.x', master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  units:
+    name: Unit tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, dom, mbstring, pdo, pdo_sqlite, simplexml
+          ini-file: production
+          coverage: none
+      # composer.lock is not versioned, so latest matching versions are used
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress --prefer-dist
+      - name: Check syntax
+        run: vendor/bin/parallel-lint src test
+      # ignored by git, but needed by test application
+      - name: Create log folder
+        run: mkdir -p test/assets/app/logs
+      - name: Run unit tests
+        shell: bash
+        # a failing environment ends PHP with exit code 0, so make sure that PHPUnit has finished
+        run: |
+          php -d memory_limit=256M vendor/bin/phpunit --configuration tool/config/phpunit.xml --testsuite units --no-coverage --no-logging | tee phpunit.log
+          grep -qE 'OK \(|OK, but' phpunit.log
+
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, mbstring, pdo, pdo_sqlite, simplexml
+          ini-file: production
+          coverage: none
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress --prefer-dist
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyze --configuration=tool/config/phpstan.neon --memory-limit=1G --no-progress
