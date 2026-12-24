@@ -3,7 +3,7 @@
 Compiled from the commit history and grouped by release tag, newest first.
 Commits without details (like "Fix bug."), cleanups and version updates are summarized or left out.
 
-## Unreleased: 1.0.3
+## 1.0.3 (2026-12-24)
 
 ### Security
 - Deny access if ACL setup fails.
