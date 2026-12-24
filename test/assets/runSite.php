@@ -6,7 +6,7 @@
  *	- mode:			environment mode, see Environment::MODES
  *	- request:		map of request parameters
  *	- server:		map of additional server variables, like HTTP headers
- *	- config:		map of config pairs to set before running site
+ *	- config:		map of config pairs to set after loading config file
  *	- failOnInit:	flag: throw exception during construction of environment
  */
 
@@ -26,6 +26,7 @@ ini_set( 'display_errors', '1' );
 error_reporting( E_ALL & ~E_DEPRECATED );
 putenv( 'HTTP_HOST=localhost' );
 putenv( 'HTTP_ACCEPT=text/html' );
+putenv( 'HTTPS='.( $settings['server']['HTTPS'] ?? '' ) );
 
 class Controller_Index extends WebController
 {
@@ -64,6 +65,15 @@ class RunSiteEnvironment extends WebEnvironment
 {
 	public static int $testMode		= 0;
 	public static bool $failOnInit	= FALSE;
+	public static array $testConfig	= [];
+
+	protected function initConfiguration(): static
+	{
+		parent::initConfiguration();
+		foreach( self::$testConfig as $key => $value )
+			$this->config->set( $key, $value );
+		return $this;
+	}
 
 	protected function detectMode(): static
 	{
@@ -86,14 +96,13 @@ class RunSiteEnvironment extends WebEnvironment
 
 RunSiteEnvironment::$testMode	= $settings['mode'];
 RunSiteEnvironment::$failOnInit	= $settings['failOnInit'] ?? FALSE;
+RunSiteEnvironment::$testConfig	= $settings['config'] ?? [];
 
 Loader::create( 'php', __DIR__.'/app/classes' )->register();
 $env	= new RunSiteEnvironment( ['pathApp' => '', 'uri' => __DIR__.'/app/', 'isTest' => TRUE] );
 
-foreach( $settings['config'] ?? [] as $key => $value )
-	$env->getConfig()->set( $key, $value );
-
 register_shutdown_function( static function() use ( $env ): void {
+	print( PHP_EOL.'COOKIE:'.json_encode( session_get_cookie_params() ) );
 	print( PHP_EOL.'DISPLAY:'.(int) ini_get( 'display_errors' ).' REPORTING:'.error_reporting() );
 	try{
 		print( PHP_EOL.'MESSAGES:'.$env->getMessenger()?->buildMessages() );
