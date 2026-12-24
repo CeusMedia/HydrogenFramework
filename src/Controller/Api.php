@@ -210,7 +210,7 @@ abstract class Api extends Abstraction
 	 *	@param		string|NULL		$mimeType		MIME type to send (default: defaultMimeType)
 	 *	@return		integer			Number of sent bytes, if exitAfterwards is disabled (default: no)
 	 */
-	protected function respond( string $content, int $statusCode = NULL, string $mimeType = NULL ): int
+	protected function respond( string $content, ?int $statusCode = NULL, ?string $mimeType = NULL ): int
 	{
 		$this->isResponded	= TRUE;
 		$mimeType	= $mimeType ?? $this->defaultResponseMimeType;

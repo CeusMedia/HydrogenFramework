@@ -279,7 +279,7 @@ class Hook
 	 *	@return		void
 	 *	@todo		check for better HTTP status
 	 */
-	protected static function relocate( WebEnvironment $env, string $uri, int $status = NULL ): void
+	protected static function relocate( WebEnvironment $env, string $uri, ?int $status = NULL ): void
 	{
 		static::restart( $env, $uri, $status, TRUE );
 	}
@@ -306,7 +306,7 @@ class Hook
 	 *	@param		integer			$modeFrom			How to handle FROM parameter from request or for new request, not handled atm
 	 *	@return		void
 	 */
-	protected static function restart( WebEnvironment $env, string $uri, int $status = NULL, bool $allowForeignHost = FALSE, int $modeFrom = 0 ): void
+	protected static function restart( WebEnvironment $env, string $uri, ?int $status = NULL, bool $allowForeignHost = FALSE, int $modeFrom = 0 ): void
 	{
 		$env->restart( $uri, $status, $allowForeignHost, $modeFrom );
 	}

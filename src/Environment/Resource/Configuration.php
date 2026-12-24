@@ -31,7 +31,7 @@ class Configuration extends Dictionary
 		parent::__construct();
 	}
 
-	public function loadFile( string $configFile = NULL, string $configFolder = NULL ): static
+	public function loadFile( ?string $configFile = NULL, ?string $configFolder = NULL ): static
 	{
 		$configFile		??= $this->env::class::$configFile;
 		$configFolder	??= $this->env::class::$defaultPaths['config'];

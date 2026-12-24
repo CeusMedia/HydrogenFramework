@@ -27,6 +27,7 @@ Commits without details (like "Fix bug."), cleanups and version updates are summ
 - AJAX controller: use HTTP status text if only a code has been given.
 - Refactor language environment resource and update entity construction.
 - Keep logging errors if `system.display.errors` is disabled.
+- Declare nullable parameters explicitly to avoid deprecations since PHP 8.4.
 
 ### Fixed
 - Dispatcher: fix bug and ignore request parameters of invalid type.

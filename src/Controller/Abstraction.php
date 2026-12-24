@@ -78,7 +78,7 @@ abstract class Abstraction
 	 *	@param		string|NULL	$topic
 	 *	@return		self
 	 */
-	protected function addData( string $key, mixed $value, string $topic = NULL ): self
+	protected function addData( string $key, mixed $value, ?string $topic = NULL ): self
 	{
 		$this->view?->setData( [$key => $value], $topic );
 		return $this;
@@ -191,7 +191,7 @@ abstract class Abstraction
 	 *	@param		string|NULL		$topic		Locale file key, e.g. test/my, default: current controller
 	 *	@return		array
 	 */
-	protected function getWords( string $section = NULL, string $topic = NULL ): array
+	protected function getWords( ?string $section = NULL, ?string $topic = NULL ): array
 	{
 		if( !property_exists( $this, 'env' ) )
 			return [];

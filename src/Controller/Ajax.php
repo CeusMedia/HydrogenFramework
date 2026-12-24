@@ -209,7 +209,7 @@ abstract class Ajax extends Abstraction
 	 *	@return		integer			Number of sent bytes, if exitAfterwards is disabled (default: no)
 	 *	@throws		ReflectionException
 	 */
-	protected function respond( string $content, int $statusCode = NULL, string $mimeType = NULL ): int
+	protected function respond( string $content, ?int $statusCode = NULL, ?string $mimeType = NULL ): int
 	{
 		$this->isResponded	= TRUE;
 		$statusCode	??= 200;

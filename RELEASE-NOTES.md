@@ -104,4 +104,4 @@ Existing pairs like `php.session.cookie_samesite` keep working.
 ## For developers
 
 - Unit tests and PHPStan run on GitHub for every push: PHP 8.1 to 8.5 on 1.0.x and PHP 8.3 to 8.5 on 1.1.x.
-- PHP 8.4 and 8.5 report deprecations about implicitly nullable parameters. They do not affect behavior.
+- Nullable parameters are declared explicitly to avoid deprecations since PHP 8.4. Remaining ones are caused by dependencies and do not affect behavior.

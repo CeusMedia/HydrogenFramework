@@ -117,7 +117,7 @@ class Content
 	 *	@param		mixed|NULL		$autoSetTo
 	 *	@return		array|mixed
 	 */
-	public function & getData( string $key = NULL, mixed $autoSetTo = NULL ): mixed
+	public function & getData( ?string $key = NULL, mixed $autoSetTo = NULL ): mixed
 	{
 		if( NULL === $key )
 			return $this->data;
@@ -252,7 +252,7 @@ class Content
 	 *	@param		?string		$path
 	 *	@return		string
 	 */
-	protected function getContentUri( string $fileKey, string $path = NULL ): string
+	protected function getContentUri( string $fileKey, ?string $path = NULL ): string
 	{
 		$path		= preg_replace( '/^(.+)(\/)*$/U', '\\1/', $path ?? '' );
 		$pathLocale	= $this->env->getLanguage()->getLanguagePath();

@@ -6,17 +6,17 @@ use CeusMedia\HydrogenFramework\Controller\Ajax as AjaxController;
 class Controller_Ajax_Test extends AjaxController
 {
 	public static $throwExceptionOnInit	= FALSE;
-	public function testRespondData( mixed $data, int $statusCode = 200, string $mimeType = NULL ): int
+	public function testRespondData( mixed $data, int $statusCode = 200, ?string $mimeType = NULL ): int
 	{
 		return $this->respondData( $data, $statusCode, $mimeType );
 	}
 
-	public function testRespondError( int|string $code, string $message, int $statusCode = 412, string $mimeType = NULL ): int
+	public function testRespondError( int|string $code, string $message, int $statusCode = 412, ?string $mimeType = NULL ): int
 	{
 		return $this->respondError( $code, $message, $statusCode, $mimeType );
 	}
 
-	public function testRespondException( Throwable $e, int $statusCode, string $mimeType = NULL ): int
+	public function testRespondException( Throwable $e, int $statusCode, ?string $mimeType = NULL ): int
 	{
 		return $this->respondException( $e, $statusCode,$mimeType );
 	}

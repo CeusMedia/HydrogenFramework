@@ -142,7 +142,7 @@ class Captain
 	 *	@throws		DomainException
 	 *	@throws		ReflectionException
 	 */
-	public function callHook( string $resource, string $event, ?object $context = NULL, array & $payload = NULL ): ?bool
+	public function callHook( string $resource, string $event, ?object $context = NULL, ?array & $payload = NULL ): ?bool
 	{
 		$payload	??= [];
 		return $this->callHookWithPayload( $resource, $event, $context ?? $this, $payload );

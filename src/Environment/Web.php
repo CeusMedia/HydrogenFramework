@@ -256,7 +256,7 @@ class Web extends Environment
 	 *	@return		void
 	 *	@todo		check for better HTTP status
 	 */
-	public function relocate( string $uri, int $status = NULL ): void
+	public function relocate( string $uri, ?int $status = NULL ): void
 	{
 		$this->restart( $uri, $status, TRUE );
 	}
@@ -599,7 +599,7 @@ class Web extends Environment
 	 *	@return		static
 	 *	@throws		ReflectionException
 	 */
-	protected function initRouter( string $routerClass = NULL ): static
+	protected function initRouter( ?string $routerClass = NULL ): static
 	{
 		$classRouter	= $routerClass ?: self::$classRouter;
 		/** @var AbstractRouter $router */
@@ -614,7 +614,7 @@ class Web extends Environment
 	 *	@param		?string		$keySessionName
 	 *	@return		static
 	 */
-	protected function initSession( string $keyPartitionName = NULL, string $keySessionName = NULL ): static
+	protected function initSession( ?string $keyPartitionName = NULL, ?string $keySessionName = NULL ): static
 	{
 		$partitionName	= md5( (string) getCwd() );
 		$sessionName	= 'sid';
