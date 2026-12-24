@@ -46,6 +46,7 @@ use CeusMedia\HydrogenFramework\View\Helper\ExceptionPage as ExceptionPageHelper
 
 use Exception;
 use Psr\SimpleCache\InvalidArgumentException;
+use RangeException;
 use ReflectionException;
 use RuntimeException;
 use Throwable;
@@ -337,6 +338,45 @@ class Web extends Environment
 	//  --  PROTECTED  --  //
 
 	/**
+	 *	Sets security attributes of session cookie, before session is started.
+	 *	Can be configured in main config file by:
+	 *	- session.cookie.httponly	hide cookie from JavaScript (default: yes)
+	 *	- session.cookie.secure		send cookie on HTTPS requests, only (default: yes, if current request uses HTTPS)
+	 *	- session.cookie.samesite	"Lax", "Strict", "None" (needs quotes and HTTPS) or empty for no attribute (default: Lax)
+	 *	Without these pairs, PHP settings by config (php.session.cookie_*) or stricter settings by php.ini are kept.
+	 *	Behind a proxy terminating HTTPS, session.cookie.secure should be enabled.
+	 *	@access		protected
+	 *	@return		void
+	 *	@throws		RangeException				if configured SameSite value is invalid
+	 */
+	protected function applySessionCookieSettings(): void
+	{
+		if( PHP_SESSION_ACTIVE === session_status() || headers_sent() )								//  too late to change settings
+			return;
+
+		$isHttps	= !in_array( strtolower( (string) getEnv( 'HTTPS' ) ), ['', '0', 'off'], TRUE );
+		$defaults	= [
+			'httponly'	=> TRUE,
+			'secure'	=> $isHttps || (bool) ini_get( 'session.cookie_secure' ),
+			'samesite'	=> (string) ini_get( 'session.cookie_samesite' ) ?: 'Lax',
+		];
+		foreach( $defaults as $key => $default ){
+			$value	= $this->config->get( 'session.cookie.'.$key );
+			if( NULL === $value && NULL !== $this->config->get( 'php.session.cookie_'.$key ) )		//  already applied by PHP resource
+				continue;
+			$value	??= $default;
+			if( 'samesite' === $key ){
+				$value	= ucfirst( strtolower( trim( (string) $value ) ) );
+				if( !in_array( $value, ['', 'Lax', 'Strict', 'None'], TRUE ) )
+					throw new RangeException( 'Invalid value for session.cookie.samesite: '.$value );
+			}
+			else
+				$value	= filter_var( $value, FILTER_VALIDATE_BOOL ) ? '1' : '0';
+			ini_set( 'session.cookie_'.$key, $value );
+		}
+	}
+
+	/**
 	 *	Detects basic environmental web and local information.
 	 *	Notes global scheme, host, relative application path and absolute application URL.
 	 *	Notes local document root path, relative application path and absolute application URI.
@@ -528,6 +568,7 @@ class Web extends Environment
 		if( $keySessionName && $this->config->get( $keySessionName ) )
 			$sessionName	= $this->config->get( $keySessionName );
 
+		$this->applySessionCookieSettings();
 		$this->session	= new HttpPartitionSession(
 			$partitionName,
 			$sessionName

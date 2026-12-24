@@ -117,6 +117,50 @@ class SiteTest extends TestCase
 	}
 
 	/**
+	 *	@dataProvider	provideSessionCookieSettings
+	 */
+	public function testRun_sessionCookie( string $https, array $config, bool $httpOnly, bool $secure, string $sameSite ): void
+	{
+		$output	= $this->runSite( Environment::MODE_LIVE, ['__controller' => 'missing'], FALSE, ['HTTPS' => $https], $config );
+		self::assertSame( 1, preg_match( '/^COOKIE:(.+)$/m', $output, $matches ) );
+		$params	= json_decode( $matches[1], TRUE, 512, JSON_THROW_ON_ERROR );
+		self::assertSame( $httpOnly, $params['httponly'] );
+		self::assertSame( $secure, $params['secure'] );
+		self::assertSame( $sameSite, $params['samesite'] );
+	}
+
+	/**
+	 *	Config values are strings, as provided by config file.
+	 */
+	public static function provideSessionCookieSettings(): array
+	{
+		return [
+			'default, HTTP'			=> ['', [], TRUE, FALSE, 'Lax'],
+			'default, HTTPS'		=> ['on', [], TRUE, TRUE, 'Lax'],
+			'default, HTTPS off'	=> ['off', [], TRUE, FALSE, 'Lax'],
+			'behind HTTPS proxy'	=> ['', ['session.cookie.secure' => '1'], TRUE, TRUE, 'Lax'],
+			'all disabled'			=> ['on', [
+				'session.cookie.httponly'	=> '',
+				'session.cookie.secure'		=> '',
+				'session.cookie.samesite'	=> '',
+			], FALSE, FALSE, ''],
+			'strict'				=> ['on', ['session.cookie.samesite' => 'strict'], TRUE, TRUE, 'Strict'],
+			'none'					=> ['on', ['session.cookie.samesite' => 'None'], TRUE, TRUE, 'None'],
+			'PHP config'			=> ['', [
+				'php.session.cookie_httponly'	=> '0',
+				'php.session.cookie_secure'		=> '1',
+				'php.session.cookie_samesite'	=> 'Strict',
+			], FALSE, TRUE, 'Strict'],
+		];
+	}
+
+	public function testRun_sessionCookie_invalidSameSite_isReported(): void
+	{
+		$output	= $this->runSite( Environment::MODE_DEV, [], FALSE, [], ['session.cookie.samesite' => 'bogus'] );
+		self::assertStringContainsString( 'Invalid value for session.cookie.samesite: Bogus', $output );
+	}
+
+	/**
 	 *	@dataProvider	provideDisplayErrors
 	 */
 	public function testRun_displayErrors( ?string $value, int $display, int $reporting ): void
