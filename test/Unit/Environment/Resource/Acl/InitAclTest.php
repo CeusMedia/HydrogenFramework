@@ -122,7 +122,7 @@ class InitAclTestHook extends Hook
 
 class InitAclTestAcl extends AbstractAcl
 {
-	public function index( ?string $controller = NULL, int|string $roleId = NULL ): array
+	public function index( ?string $controller = NULL, int|string|NULL $roleId = NULL ): array
 	{
 		return [];
 	}

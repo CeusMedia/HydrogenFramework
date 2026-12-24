@@ -15,7 +15,7 @@ class Profiler
 		$this->enabled	= $enabled;
 	}
 
-	public function tick( string $message, string $description = NULL ): void
+	public function tick( string $message, ?string $description = NULL ): void
 	{
 		$this->markDeprecation( 'tick' );
 		if( $this->enabled )

@@ -194,7 +194,7 @@ class Entity implements ArrayAccess
 	 *	@param		bool|int|float|string|array|object|NULL	$value
 	 *	@return		static
 	 */
-	public function set( string $key, bool|int|float|string|array|object $value = NULL ): static
+	public function set( string $key, bool|int|float|string|array|object|NULL $value = NULL ): static
 	{
 		if( static::isPublicProperty( $key ) )
 //			/** @not-phpstan-ignore-next-line */

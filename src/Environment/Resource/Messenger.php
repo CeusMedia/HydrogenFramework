@@ -111,7 +111,7 @@ class Messenger
 	 *	@return		string
 	 *	@noinspection PhpDocMissingThrowsInspection
 	 */
-	public function buildMessages( string $timeFormat = NULL, bool $clear = TRUE, bool $linkResources = FALSE ): string
+	public function buildMessages( ?string $timeFormat = NULL, bool $clear = TRUE, bool $linkResources = FALSE ): string
 	{
 		$messages	= (array) $this->env->getSession()->get( $this->keyMessages );
 		if( [] === $messages )

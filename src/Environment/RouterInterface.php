@@ -52,7 +52,7 @@ interface RouterInterface
 	 *	@param		string|NULL		$fragmentId
 	 *	@return		string
 	 */
-	public function getAbsoluteUri( string $controller = NULL, string $action = NULL, array $arguments = [], array $parameters = [], string $fragmentId = NULL ): string;
+	public function getAbsoluteUri( ?string $controller = NULL, ?string $action = NULL, array $arguments = [], array $parameters = [], ?string $fragmentId = NULL ): string;
 
 	/**
 	 *	@param		string|NULL		$controller
@@ -62,7 +62,7 @@ interface RouterInterface
 	 *	@param		string|NULL		$fragmentId
 	 *	@return		string
 	 */
-	public function getRelativeUri( string $controller = NULL, string $action = NULL, array $arguments = [], array $parameters = [], string $fragmentId = NULL ): string;
+	public function getRelativeUri( ?string $controller = NULL, ?string $action = NULL, array $arguments = [], array $parameters = [], ?string $fragmentId = NULL ): string;
 
 	/**
 	 *	@return	void

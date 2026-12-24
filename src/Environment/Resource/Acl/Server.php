@@ -76,7 +76,7 @@ class Server extends Abstraction
 	 *	@param		int|string|NULL		$roleId			Specified role, otherwise current role
 	 *	@return		array								List of actions or matrix of controllers and actions
 	 */
-	public function index( string $controller = NULL, int|string $roleId = NULL ): array
+	public function index( ?string $controller = NULL, int|string|NULL $roleId = NULL ): array
 	{
 		throw new Exception( 'Not implemented yet' );
 	}

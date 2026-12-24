@@ -66,7 +66,7 @@ class Timestamp extends Abstraction
 		$this->stringEmpty	= $stringEmpty;
 	}
 
-	public function toDate( string $format = NULL, bool $html = FALSE ): string
+	public function toDate( ?string $format = NULL, bool $html = FALSE ): string
 	{
 		if( NULL === $this->timestamp || 0 === $this->timestamp )
 			return $this->stringEmpty;
@@ -77,7 +77,7 @@ class Timestamp extends Abstraction
 		return $date;
 	}
 
-	public function toDatetime( string $format = NULL, bool $html = FALSE ): string
+	public function toDatetime( ?string $format = NULL, bool $html = FALSE ): string
 	{
 		if( NULL === $this->timestamp || 0 === $this->timestamp )
 			return $this->stringEmpty;
@@ -108,7 +108,7 @@ class Timestamp extends Abstraction
 		return $phrase;
 	}
 
-	public function toTime( string $format = NULL, bool $html = FALSE ): string
+	public function toTime( ?string $format = NULL, bool $html = FALSE ): string
 	{
 		if( NULL === $this->timestamp || 0 === $this->timestamp )
 			return $this->stringEmpty;

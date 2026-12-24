@@ -58,7 +58,7 @@ abstract class Abstraction implements RouterInterface
 		$this->parseFromRequest();
 	}
 
-	public function getAbsoluteUri( string $controller = NULL, string $action = NULL, array $arguments = [], array $parameters = [], string $fragmentId = NULL ): string
+	public function getAbsoluteUri( ?string $controller = NULL, ?string $action = NULL, array $arguments = [], array $parameters = [], ?string $fragmentId = NULL ): string
 	{
 		$uri	= $this->getRelativeUri( $controller, $action, $arguments, $parameters, $fragmentId );
 		if( strlen( $uri ) ){
@@ -80,7 +80,7 @@ abstract class Abstraction implements RouterInterface
 		return $this->counter;
 	}
 
-	public function getRelativeUri( string $controller = NULL, string $action = NULL, array $arguments = [], array $parameters = [], string $fragmentId = NULL ): string
+	public function getRelativeUri( ?string $controller = NULL, ?string $action = NULL, array $arguments = [], array $parameters = [], ?string $fragmentId = NULL ): string
 	{
 		$uri	= '.';
 		if( !is_null( $controller ) ){

@@ -143,7 +143,7 @@ class Log
 	 *	@trigger	Env::log			Calls hook for handling by installed modules
 	 *	@trigger	Env:Custom::log		Calls hook for handling by custom module hooks
 	 */
-	public function log( string $type, string|object $message = NULL, string|object $context = NULL ): bool
+	public function log( string $type, string|object|NULL $message = NULL, string|object|NULL $context = NULL ): bool
 	{
 		$context	??= (object) [];
 		$context	= is_string( $context ) ? (object) ['context' => $context] : $context;
@@ -160,7 +160,7 @@ class Log
 	 *	@return		boolean				TRUE if handled by called module hooks
 	 *	@trigger	Env::logException	Calls hook for handling by installed modules
 	 */
-	public function logException( Throwable $exception, string|object $context = NULL ): bool
+	public function logException( Throwable $exception, string|object|NULL $context = NULL ): bool
 	{
 		$context	??= (object) [];
 		$context	= is_string( $context ) ? (object) ['context' => $context] : $context;
@@ -322,7 +322,7 @@ class Log
 	 *	@param		string|object|NULL $message
 	 *	@return		string
 	 */
-	protected function flattenMessage( string|object $message = NULL ): string
+	protected function flattenMessage( string|object|NULL $message = NULL ): string
 	{
 		if( NULL === $message )
 			return '';

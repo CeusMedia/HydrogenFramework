@@ -164,7 +164,7 @@ class Editor
 	 *	@throws		ConversionException		if the XML data could not be parsed
 	 *	@noinspection	PhpUnused
 	 */
-	public function addFile( string $moduleId, string $type, string $resource, string $source, string $load = NULL ): void
+	public function addFile( string $moduleId, string $type, string $resource, string $source, ?string $load = NULL ): void
 	{
 		$attributes	= ['source', 'load'];
 		$xml		= $this->loadModuleXml( $moduleId );											//  load module XML

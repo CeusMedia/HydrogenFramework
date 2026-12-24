@@ -123,7 +123,7 @@ class Runtime
 		$this->clock->uspeed( $microseconds );
 	}
 
-	protected function markDeprecation( string $type = NULL ): void
+	protected function markDeprecation( ?string $type = NULL ): void
 	{
 		$message = match( $type ){
 			'sleep'		=> 'Environment clock $env->getClock()->sleep() is deprecated.',

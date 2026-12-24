@@ -87,7 +87,7 @@ class JavaScript
 	 *	@param		string|NULL		$key		Optional: script key in case of later removal
 	 *	@return		self
 	 */
-	public function addModuleFile(string $filePath, ?int $level = CaptainResource::LEVEL_MID, string $key = NULL ): self
+	public function addModuleFile(string $filePath, ?int $level = CaptainResource::LEVEL_MID, ?string $key = NULL ): self
 	{
 		$path	= $this->env->getConfig()->get( 'path.scripts' );
 		$level	??= CaptainResource::LEVEL_MID;
@@ -102,7 +102,7 @@ class JavaScript
 	 *	@param		string|NULL		$key		Optional: script key in case of later removal
 	 *	@return		self
 	 */
-	public function addScript( string $script, ?int $level = CaptainResource::LEVEL_MID, string $key = NULL ): self
+	public function addScript( string $script, ?int $level = CaptainResource::LEVEL_MID, ?string $key = NULL ): self
 	{
 		$level	??= CaptainResource::LEVEL_MID;
 		if( !array_key_exists( $level, $this->scripts ) )										//  level is not yet defined in scripts list
@@ -123,7 +123,7 @@ class JavaScript
 	 *	@return		self
 	 *	@todo		implement support of a script key (3rd argument)
 	 */
-	public function addScriptOnReady( string $script, ?int $level = CaptainResource::LEVEL_MID, string $key = NULL ): self
+	public function addScriptOnReady( string $script, ?int $level = CaptainResource::LEVEL_MID, ?string $key = NULL ): self
 	{
 		$level	??= CaptainResource::LEVEL_MID;
 		if( !array_key_exists( $level, $this->scriptsOnReady ) )								//  level is not yet defined in scripts list
@@ -144,7 +144,7 @@ class JavaScript
 	 *	@return		self
 	 *	@todo		implement support of a script key (3rd argument)
 	 */
-	public function addUrl( string $url, ?int $level = CaptainResource::LEVEL_MID, string $key = NULL ): self
+	public function addUrl( string $url, ?int $level = CaptainResource::LEVEL_MID, ?string $key = NULL ): self
 	{
 		$level	??= CaptainResource::LEVEL_MID;
 		if( !array_key_exists( $level, $this->urls ) )											//  level is not yet defined in scripts list

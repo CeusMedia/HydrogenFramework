@@ -153,7 +153,7 @@ class View
 	 *	@deprecated
 	 *	@todo		remove in 1.0
 	 */
-	public function getContentUri( string $fileKey, string $path = NULL ): string
+	public function getContentUri( string $fileKey, ?string $path = NULL ): string
 	{
 		Deprecation::getInstance()
 			->setExceptionVersion( '1.0.0' )
@@ -166,7 +166,7 @@ class View
 	 *	@param		mixed|NULL		$autoSetTo
 	 *	@return		array|mixed
 	 */
-	public function & getData( string $key = NULL, mixed $autoSetTo = NULL )
+	public function & getData( ?string $key = NULL, mixed $autoSetTo = NULL )
 	{
 		if( NULL === $key || '' === trim( $key ) )
 			return $this->data;

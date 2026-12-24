@@ -138,7 +138,7 @@ class Template
 	 *	@param		mixed|NULL		$autoSetTo
 	 *	@return		array|mixed
 	 */
-	public function & getData( string $key = NULL, mixed $autoSetTo = NULL ): mixed
+	public function & getData( ?string $key = NULL, mixed $autoSetTo = NULL ): mixed
 	{
 		if( NULL === $key || '' === $key )
 			return $this->data;
@@ -347,7 +347,7 @@ class Template
 		return $this->view->populateTexts( $keys, $path, $data, $prefix );
 	}
 
-	protected function loadContentFile( string $fileKey, array $data = [], string $path = NULL ): string
+	protected function loadContentFile( string $fileKey, array $data = [], ?string $path = NULL ): string
 	{
 		$this->env->getLog()?->logException( Deprecation::create()
 			->setMessage( 'Calling this->loadContentFile in templates is deprecated')

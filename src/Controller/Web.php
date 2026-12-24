@@ -239,7 +239,7 @@ abstract class Web extends Abstraction
 	 *	@param		string|NULL		$fallback		String to return if no data is set by key
 	 *	@return		mixed
 	 */
-	protected function getData( string $key = NULL, string $fallback = NULL ): mixed
+	protected function getData( ?string $key = NULL, ?string $fallback = NULL ): mixed
 	{
 		return $this->view?->getData( $key, $fallback );
 	}
@@ -251,7 +251,7 @@ abstract class Web extends Abstraction
 	 *	@param		string|NULL		$topic		Locale file key, e.g. test/my, default: current controller
 	 *	@return		array
 	 */
-	protected function getWords( string $section = NULL, string $topic = NULL ): array
+	protected function getWords( ?string $section = NULL, ?string $topic = NULL ): array
 	{
 		if( NULL === $topic || '' === trim( $topic ) )
 			$topic = $this->controller;

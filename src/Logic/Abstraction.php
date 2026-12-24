@@ -119,7 +119,7 @@ abstract class Abstraction
 	 *	@throws		DomainException
 	 *	@throws		ReflectionException
 	 */
-	public function callHook( string $resource, string $event, ?object $context = NULL, array & $payload = NULL ): ?bool
+	public function callHook( string $resource, string $event, ?object $context = NULL, ?array & $payload = NULL ): ?bool
 	{
 		$payload	??= [];
 		return $this->env->getCaptain()->callHook( $resource, $event, $context ?? $this, $payload );

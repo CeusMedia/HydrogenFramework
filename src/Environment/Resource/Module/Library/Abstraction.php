@@ -80,7 +80,7 @@ abstract class Abstraction implements LibraryInterface
 	 *	@throws		ReflectionException
 	 *	@todo		remove, since calling hooks is captains work, only - the library implementation should not be able to do this
 	 */
-	public function callHook( string $resource, string $event, ?object $context = NULL, array & $payload = NULL ): ?bool
+	public function callHook( string $resource, string $event, ?object $context = NULL, ?array & $payload = NULL ): ?bool
 	{
 		$payload	??= [];
 		return $this->env->getCaptain()->callHook( $resource, $event, $context ?? $this, $payload );
