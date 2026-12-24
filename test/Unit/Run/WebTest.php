@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace CeusMedia\HydrogenFrameworkUnitTest\Run;
 
+use CeusMedia\HydrogenFramework\Run\Web;
 use CeusMedia\HydrogenFramework\View\Helper\ExceptionPage;
 use Error;
+use ErrorException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -38,6 +40,61 @@ class WebTest extends TestCase
 		self::assertStringContainsString( 'Secret message', $output );
 	}
 
+	/**
+	 *	@covers			::go
+	 *	@covers			::handleErrorAsException
+	 *	@dataProvider	provideCatchErrors
+	 */
+	public function testGo_catchErrors( bool $catchErrors, bool $triggerWarning, string $expected ): void
+	{
+		[$output, $log]	= $this->runWeb( NULL, RuntimeException::class, $catchErrors, $triggerWarning );
+		self::assertStringContainsString( 'STATUS:500', $output );
+		self::assertStringContainsString( ExceptionPage::$neutralMessage, $output );
+		self::assertStringContainsString( $expected.' in ', $log );
+		self::assertStringNotContainsString( 'ArgumentCountError', $log );
+	}
+
+	public static function provideCatchErrors(): array
+	{
+		return [
+			'enabled, warning'				=> [TRUE, TRUE, 'ErrorException: Secret warning'],
+			'enabled, nothing to convert'	=> [TRUE, FALSE, 'RuntimeException: Secret message'],
+			'disabled, warning'				=> [FALSE, TRUE, 'RuntimeException: Secret message'],
+		];
+	}
+
+	/**
+	 *	@covers		::handleErrorAsException
+	 */
+	public function testHandleErrorAsException_keepsErrorData(): void
+	{
+		$level	= error_reporting( E_ALL );											//  has been reduced by PHPUnit
+		try{
+			( new Web() )->handleErrorAsException( E_WARNING, 'Message', '/path/file.php', 12 );
+			self::fail( 'No exception thrown' );
+		}
+		catch( ErrorException $e ){
+			self::assertSame( 'Message', $e->getMessage() );
+			self::assertSame( E_WARNING, $e->getSeverity() );
+			self::assertSame( '/path/file.php', $e->getFile() );
+			self::assertSame( 12, $e->getLine() );
+		}
+		finally{
+			error_reporting( $level );
+		}
+	}
+
+	/**
+	 *	@covers		::handleErrorAsException
+	 */
+	public function testHandleErrorAsException_leavesUnreportedLevelsToPhp(): void
+	{
+		$level	= error_reporting( E_ALL & ~E_NOTICE );
+		$result	= ( new Web() )->handleErrorAsException( E_NOTICE, 'Message', '/path/file.php', 12 );
+		error_reporting( $level );
+		self::assertFalse( $result );
+	}
+
 	public static function provideSettingsWithoutDetails(): array
 	{
 		return [
@@ -50,16 +107,22 @@ class WebTest extends TestCase
 	/**
 	 *	@return		array<string>		Output and content of error log
 	 */
-	protected function runWeb( ?bool $displayErrors, string $class ): array
+	protected function runWeb( ?bool $displayErrors, string $class, bool $catchErrors = FALSE, bool $triggerWarning = FALSE ): array
 	{
 		$logFile	= (string) tempnam( sys_get_temp_dir(), 'log' );
 		$process	= proc_open( [
 			PHP_BINARY,
 			'-d', 'display_errors=0',
+			'-d', 'error_reporting=-1',
 			'-d', 'log_errors=1',
 			'-d', 'error_log='.$logFile,
 			dirname( __DIR__, 2 ).'/assets/runWeb.php',
-			json_encode( ['displayErrors' => $displayErrors, 'class' => $class], JSON_THROW_ON_ERROR ),
+			json_encode( [
+				'displayErrors'		=> $displayErrors,
+				'class'				=> $class,
+				'catchErrors'		=> $catchErrors,
+				'triggerWarning'	=> $triggerWarning,
+			], JSON_THROW_ON_ERROR ),
 		], [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes );
 		self::assertIsResource( $process );
 		$output	= (string) stream_get_contents( $pipes[1] );

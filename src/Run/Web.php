@@ -17,6 +17,7 @@ class Web
 	/** @var bool|NULL $displayErrors Flag: show PHP errors and details of exceptions on start, for development only */
 	public ?bool $displayErrors				= NULL;
 
+	/** @var bool $catchErrors Flag: convert PHP errors, like warnings, to exceptions */
 	public bool $catchErrors				= FALSE;
 
 	public ?string $configFile				= NULL;
@@ -52,9 +53,23 @@ class Web
 		}
 	}
 
-	public function handleErrorAsException( int $errno, string $errMsg, string $errFile, int $errLine, array $errContext ): ?bool
+	/**
+	 *	Error handler, converting PHP errors to exceptions.
+	 *	Leaves errors to PHP, if they are not to be reported or have been suppressed with the @-operator.
+	 *	Deprecations are left to PHP, too, since they do not affect execution and are often caused by dependencies.
+	 *	@param		int			$errno
+	 *	@param		string		$errMsg
+	 *	@param		string		$errFile
+	 *	@param		int			$errLine
+	 *	@param		array		$errContext		Not provided by PHP anymore, since PHP 8
+	 *	@return		bool|NULL
+	 *	@throws		ErrorException
+	 */
+	public function handleErrorAsException( int $errno, string $errMsg, string $errFile, int $errLine, array $errContext = [] ): ?bool
 	{
-		if( 0 === error_reporting() )											// error was suppressed with the @-operator
+		if( 0 === ( error_reporting() & $errno ) )								// since PHP 8, @-operator does not reduce level to 0
+			return FALSE;
+		if( 0 !== ( $errno & ( E_DEPRECATED | E_USER_DEPRECATED ) ) )
 			return FALSE;
 		throw new ErrorException( $errMsg, 0, $errno, $errFile, $errLine );
 	}

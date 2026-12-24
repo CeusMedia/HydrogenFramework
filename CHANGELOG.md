@@ -10,6 +10,9 @@ Commits without details (like "Fix bug."), cleanups and version updates are summ
 - Hide paths of missing language files in live mode.
 - Web runner: show details of exceptions on start only if `displayErrors` is enabled, respond with status 500 and handle PHP errors, too.
 
+### Fixed
+- Web runner: `catchErrors` converts PHP errors to exceptions again, which has been broken since PHP 8.
+
 ## 1.1.2 (2026-12-24)
 
 ### Security
