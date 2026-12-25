@@ -87,8 +87,7 @@ class Php
 			throw new RangeException( 'Unknown PHP configuration key: '.$key );
 		if( preg_match( '/^([A-Z_]+(\s*,\s*))+$/', (string) $value ) ){						//  value is list of constants
 			$intVal = 0;																			//  prepare empty integer value
-			/** @var array<string> $parts */
-			$parts	= preg_split( '/\s*,\s*/', (string) $value );
+			$parts	= preg_split( '/\s*,\s*/', (string) $value ) ?: [];
 			foreach( $parts as $item ){																//  iterate found constants
 				if( !Constant::has( $item ) )														//  constant is undefined
 					throw new RangeException( 'Unknown global constant: '.$item );			//  quit with exception

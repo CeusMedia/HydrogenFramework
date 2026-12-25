@@ -6,13 +6,35 @@ namespace CeusMedia\HydrogenFrameworkUnitTest\Environment;
 
 use CeusMedia\HydrogenFramework\Environment\Web;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use ReflectionMethod;
+use RuntimeException;
 
 /**
  *	@coversDefaultClass	\CeusMedia\HydrogenFramework\Environment\Web
  */
 class WebTest extends TestCase
 {
+	/**
+	 *	@covers			::getCookie
+	 */
+	public function testGetCookie_notInitialized_throwsException(): void
+	{
+		$this->expectException( RuntimeException::class );
+		$this->expectExceptionMessage( 'Cookie resource not initialized within environment' );
+		( new ReflectionClass( Web::class ) )->newInstanceWithoutConstructor()->getCookie();
+	}
+
+	/**
+	 *	Hooks called during construction can ask for request before it has been initialized.
+	 *	@covers			::getRequest
+	 */
+	public function testGetRequest_notInitialized_returnsEmptyRequest(): void
+	{
+		$env	= ( new ReflectionClass( Web::class ) )->newInstanceWithoutConstructor();
+		self::assertSame( [], $env->getRequest()->getAll() );
+	}
+
 	/**
 	 *	@covers			::isHostInList
 	 *	@dataProvider	provideHosts

@@ -80,9 +80,6 @@ abstract class WebAbstraction implements ApplicationInterface
 
 		if( [] !== static::$modulesNeeded )															//  needed modules are defined
 			$this->checkNeededModules();															//  check for missing modules
-
-		if( TRUE === $config->get( 'system.compat.oldCommon', FALSE ) )					//  look into config for compat flag
-			require_once 'vendor/ceus-media/common/src/compat8.php';								//  ... for CeusMedia::Common 0.8.x without namespaces
 	}
 
 	/**

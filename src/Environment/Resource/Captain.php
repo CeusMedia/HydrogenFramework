@@ -136,6 +136,7 @@ class Captain
 	 *	@param		string		$event			Name of hook event (e.G. onBuild or onRenderContent)
 	 *	@param		object|NULL	$context		Context object, will be available inside hook as $context
 	 *	@param		array|NULL	$payload		Map of hook payload data, will be available inside hook as $payload
+	 *	@param-out	array		$payload
 	 *	@return		bool|NULL					TRUE if hook is chain-breaking, FALSE if hook is disabled or non-chain-breaking, NULL if no modules installed or no hooks defined
 	 *	@throws		RuntimeException			if given static class method is not existing
 	 *	@throws		RuntimeException			if method call produces stdout output, for example warnings and notices
@@ -335,7 +336,7 @@ class Captain
 						$hookObject->setModule( $module );
 
 					$result		= $hookObject->fetch( $callback[1] );
-					$payload	= $hookObject->getPayload();
+					$payload	= $hookObject->getPayload() ?? [];
 					$isHandled	= $isHandled || TRUE === $result;									//  other hooks on same level must not revoke
 
 					$this->env->getRuntime()->reach( vsprintf(
@@ -348,7 +349,7 @@ class Captain
 				} catch( Exception $e ){
 					while( ob_get_level() > $bufferLevel )											//  close only output buffers opened since then
 						ob_end_clean();
-					$messageParams	= [$module?->id ?? 'unknown', $resource, $event, $e->getMessage()];
+					$messageParams	= [$module->id ?? 'unknown', $resource, $event, $e->getMessage()];
 					$this->handleExceptionOfResourceEventHookCall( $e, $resource, $event, $module );
 					if( $this->env->has( 'messenger' ) ){
 						$message	= vsprintf( 'Call on event %3$s@%2$s hooked by module %1$s failed: %4$s', $messageParams );
@@ -383,7 +384,7 @@ class Captain
 //		$message	= 'Hook %1$s::%2$s@%3$s failed: %4$s';
 //		$message	= 'Call on resource event hook %3$s@%2$s, hooked by module %1$s, failed: %4$s';
 		$message	= 'Fetching resource event hook %1$s>>%2$s>>%3$s failed: %4$s';
-		$message	= sprintf( $message, $module?->id ?? 'unknown', $resource, $event, $e->getMessage() );
+		$message	= sprintf( $message, $module->id ?? 'unknown', $resource, $event, $e->getMessage() );
 		if( !$this->env->has( 'messenger' ) )
 			throw new RuntimeException( $message, 0, $e );
 		$message	= ExceptionPageHelper::getVisibleMessage( $this->env, $e, $message );
@@ -416,7 +417,7 @@ class Captain
 			'Call on event %2$s@%1$s hooked by module %3$s reported: <pre>%4$s</pre>',
 			array_map( static function( string $value ): string{
 				return htmlspecialchars( $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
-			}, [$resource, $event, $module?->id ?? 'unknown', $stdout] )
+			}, [$resource, $event, $module->id ?? 'unknown', $stdout] )
 		) );
 	}
 }

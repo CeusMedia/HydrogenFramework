@@ -74,6 +74,22 @@ class PDO extends Connection
 	}
 
 	/**
+	 *	Returns name of constant of driver option.
+	 *	Constants of drivers on class PDO are deprecated since PHP 8.5, use classes of drivers instead, like Pdo\Mysql (since PHP 8.4).
+	 *	@param		string		$key		Option key, like ATTR_CASE or MYSQL_ATTR_INIT_COMMAND
+	 *	@return		string
+	 */
+	protected static function getDriverOptionConstant( string $key ): string
+	{
+		if( str_starts_with( $key, 'MYSQL_' ) ){
+			$constant	= 'Pdo\Mysql::'.substr( $key, 6 );												//  available since PHP 8.4
+			if( defined( $constant ) )
+				return $constant;
+		}
+		return 'PDO::'.$key;
+	}
+
+	/**
 	 *	Sets up connection to database, if configured with database module or main config (deprecated).
 	 *
 	 *	Attention: If using MySQL and UTF-8 the charset must bet set after connection established.
@@ -137,11 +153,12 @@ class PDO extends Connection
 		//  --  DATABASE OPTIONS  --  //
 		$driverOptions	= [];																	//  @todo: to be implemented
 		foreach( $options as $key => $value ){														//  iterate all database options
-			if( !defined( "PDO::".$key ) )															//  no PDO constant for option key
+			$constant	= self::getDriverOptionConstant( $key );
+			if( !defined( $constant ) )																//  no PDO constant for option key
 				throw new InvalidArgumentException( 'Unknown constant PDO::'.$key );				//  quit with exception
 			if( is_string( $value ) && preg_match( "/^[A-Z][A-Z0-9_:]+$/", $value ) )				//  option value is a constant name
 				$value	= constant( $value );														//  replace option value string by constant value
-			$driverOptions[constant( "PDO::".$key )]	= $value;									//  note option
+			$driverOptions[constant( $constant )]	= $value;										//  note option
 		}
 
 		parent::__construct( $dsn, $dba['username'], $dba['password'], $driverOptions );							//  connect to database

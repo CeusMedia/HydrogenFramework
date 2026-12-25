@@ -103,15 +103,13 @@ class Hook
 	 *	@param		string		$method			Name of hook method
 	 *	@return		bool|null
 	 *	@throws		BadMethodCallException		if hook method is not existing or not callable
-	 *	@throws		RuntimeException			if no context or environment set
+	 *	@throws		RuntimeException			if no context set
 	 *	@throws		ReflectionException
 	 */
 	public function fetch( string $method ): ?bool
 	{
 		if( !is_object( $this->context ) )
 			throw new RuntimeException( 'No context set' );
-		if( !is_object( $this->env ) )
-			throw new RuntimeException( 'No environment set' );
 		if( !method_exists( $this, $method ) )
 			throw new BadMethodCallException( vsprintf(
 				'Hook method %s::%s is not existing',

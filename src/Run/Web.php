@@ -106,8 +106,8 @@ class Web
 			ini_set( 'display_errors', $this->displayErrors ? 'On' : 'Off' );
 		if( !$this->catchErrors )
 			return;
-		$callable	= [$this, 'handleErrorAsException'];
-		if( is_callable( $callable ) )
-			set_error_handler( $callable );
+		set_error_handler( function( int $errno, string $errMsg, string $errFile, int $errLine ): bool{
+			return FALSE !== $this->handleErrorAsException( $errno, $errMsg, $errFile, $errLine );
+		} );
 	}
 }

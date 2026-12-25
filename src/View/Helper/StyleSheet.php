@@ -59,6 +59,7 @@ class StyleSheet
 	protected ?string $revision			= NULL;
 	/**	@var	array					$styles		List of StyleSheet blocks */
 	protected array $styles				= [];
+	/**	@var	array<int|string,array<object{url: string, attributes: array}&\stdClass>>	$urls	List of StyleSheet URLs by level */
 	protected array $urls				= [];
 	protected bool $useCompression		= FALSE;
 	public string $indent				= '    ';
@@ -149,7 +150,7 @@ class StyleSheet
 	/**
 	 *	Returns a list of collected StyleSheet URLs.
 	 *	@access		public
-	 *	@return		array
+	 *	@return		array<object{url: string, attributes: array}&\stdClass>
 	 */
 	public function getUrlList(): array
 	{

@@ -5,6 +5,10 @@ Commits without details (like "Fix bug."), cleanups and version updates are summ
 
 ## Unreleased
 
+### Changed
+- Use PHPStan 2.
+- Remove config option `system.compat.oldCommon`, since CeusMedia:Common does not provide the needed file anymore.
+
 ### Security
 - Show neutral text instead of exception messages on pages in live mode and note the exception in PHP error log. This applies to page controllers, hooks and templates.
 - Hide paths of missing language files in live mode.
@@ -12,6 +16,8 @@ Commits without details (like "Fix bug."), cleanups and version updates are summ
 
 ### Fixed
 - Web runner: `catchErrors` converts PHP errors to exceptions again, which has been broken since PHP 8.
+- Web environment: `getCookie` throws the documented exception if cookie support has not been initialized.
+- Database resource: use constants of class `Pdo\Mysql` for MySQL options if available, since those on class `PDO` are deprecated since PHP 8.5.
 
 ## 1.1.2 (2026-12-24)
 
