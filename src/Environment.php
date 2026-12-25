@@ -252,8 +252,9 @@ class Environment implements ArrayAccess
 		$resources	= array_merge( $coreResources, array_values( $additionalResources ) );			//  extend resources by additional ones
 		foreach( array_reverse( $resources ) as $resource ){										//  iterate resources backwards
 			if( isset( $this->$resource ) ){														//  resource is set
-				if( isset( $this->runtime ) )														//  if runtime resource is still set ...
-					$this->runtime->reach( 'env: close: '.$resource );								//  ... log action on profiler
+				$runtime	= $this->get( 'runtime', FALSE );
+				if( $runtime instanceof RuntimeResource )											//  if runtime resource is still set ...
+					$runtime->reach( 'env: close: '.$resource );									//  ... log action on profiler
 				unset( $this->$resource );															//  unbind resource
 			}
 		}
@@ -611,10 +612,6 @@ class Environment implements ArrayAccess
 	 */
 	public function set( string $key, object $object ): self
 	{
-		if( !is_object( $object ) ){
-			$message	= 'Given resource "%1$s" is not an object';
-			throw new InvalidArgumentException( sprintf( $message, $key ) );
-		}
 		if( !preg_match( '/^\w+$/', $key ) ){
 			$message	= 'Invalid resource key "%1$s"';
 			throw new InvalidArgumentException( sprintf( $message, $key ) );
@@ -696,8 +693,7 @@ class Environment implements ArrayAccess
 
 	protected function detectMode(): static
 	{
-		/** @var array $modes */
-		$modes	= preg_split( '/[_.:;>#@\/-]/', strtolower( $this->config->get( 'app.mode', 'production' ) ) );
+		$modes	= preg_split( '/[_.:;>#@\/-]/', strtolower( $this->config->get( 'app.mode', 'production' ) ) ) ?: [];
 		foreach( $modes as $mode ){
 			switch( $mode ){
 				case 'dev':

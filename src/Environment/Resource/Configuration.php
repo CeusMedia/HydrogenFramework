@@ -25,6 +25,11 @@ class Configuration extends Dictionary
 		return new Dictionary( $configArray );
 	}
 
+	/**
+	 *	Constructor. Needs environment instead of pairs, which are loaded from file.
+	 *	@param		Environment		$env
+	 */
+	// @phpstan-ignore method.childParameterType, parameter.missing, parameter.notOptional
 	public function __construct( Environment $env )
 	{
 		$this->env			= $env;

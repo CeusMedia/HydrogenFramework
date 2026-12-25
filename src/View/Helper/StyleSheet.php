@@ -59,6 +59,7 @@ class StyleSheet
 	protected ?string $revision			= NULL;
 	/**	@var	array					$styles		List of StyleSheet blocks */
 	protected array $styles				= [];
+	/**	@var	array<int|string,array<object{url: string, attributes: array}&\stdClass>>	$urls	List of StyleSheet URLs by level */
 	protected array $urls				= [];
 	protected bool $useCompression		= FALSE;
 	public string $indent				= '    ';
@@ -149,7 +150,7 @@ class StyleSheet
 	/**
 	 *	Returns a list of collected StyleSheet URLs.
 	 *	@access		public
-	 *	@return		array
+	 *	@return		array<object{url: string, attributes: array}&\stdClass>
 	 */
 	public function getUrlList(): array
 	{
@@ -317,7 +318,7 @@ class StyleSheet
 				continue;																			//  skip to next without relocation etc.
 			}
 			$pathFile	= dirname( $url->url ).'/';													//  get path to CSS file within app
-			$content	= FileReader::load( $url->url ) ?? '';										//  read local CSS content
+			$content	= FileReader::load( $url->url );										//  read local CSS content
 			$content	= $combiner->combineString( $pathFile, $content, TRUE );		//  insert imported CSS files within CSS content
 			if( FALSE !== preg_match( "/\/[a-z]+/", $content ) )								//  CSS content contains path notations
 				$content	= $relocator->rewrite( $content, $pathFile, $pathRoot, $symlinks );		//  relocate resources paths in CSS content

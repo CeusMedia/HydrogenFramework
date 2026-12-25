@@ -62,10 +62,10 @@ class Web
 	 *	@param		string		$errFile
 	 *	@param		int			$errLine
 	 *	@param		array		$errContext		Not provided by PHP anymore, since PHP 8
-	 *	@return		bool|NULL
+	 *	@return		bool
 	 *	@throws		ErrorException
 	 */
-	public function handleErrorAsException( int $errno, string $errMsg, string $errFile, int $errLine, array $errContext = [] ): ?bool
+	public function handleErrorAsException( int $errno, string $errMsg, string $errFile, int $errLine, array $errContext = [] ): bool
 	{
 		if( 0 === ( error_reporting() & $errno ) )								// since PHP 8, @-operator does not reduce level to 0
 			return FALSE;
@@ -106,8 +106,6 @@ class Web
 			ini_set( 'display_errors', $this->displayErrors ? 'On' : 'Off' );
 		if( !$this->catchErrors )
 			return;
-		$callable	= [$this, 'handleErrorAsException'];
-		if( is_callable( $callable ) )
-			set_error_handler( $callable );
+		set_error_handler( $this->handleErrorAsException( ... ) );
 	}
 }

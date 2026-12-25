@@ -47,7 +47,7 @@ class Console extends Environment
 	public string $url					= '';
 
 	/**	@var	ArgumentParser			$request	Console Request Object */
-	protected ArgumentParser $request;
+	protected ?ArgumentParser $request			= NULL;
 
 	/** @var	Dictionary				$session	Session Storage Object */
 	protected Dictionary $session;
@@ -134,8 +134,13 @@ class Console extends Environment
 
 	protected function initRequest(): self
 	{
-		$this->request	= new ArgumentParser();
-		$this->request->parseArguments();
+		$request	= new ArgumentParser();
+		[$commands, $parameters, $script, $path]	= ArgumentParser::parseFromCurrentCall();
+		$request->set( 'path', $path );
+		$request->set( 'script', $script );
+		$request->set( 'commands', $commands );
+		$request->set( 'parameters', $parameters );
+		$this->request	= $request;
 		return $this;
 	}
 

@@ -263,9 +263,7 @@ class Reader
 
 			$item->values		= self::castNodeAttributesToArray( $pair, 'values' );
 			$item->mandatory	= (bool) self::castNodeAttributesToBool( $pair, 'mandatory', 'bool' );
-			/** @var bool|string $protected */
-			$protected			= self::castNodeAttributesToString( $pair, 'protected' );
-			$item->protected	= $protected;
+			$item->protected	= self::castNodeAttributesToString( $pair, 'protected' );
 			$object->config[$key]	= $item;
 		}
 		return TRUE;
@@ -335,11 +333,9 @@ class Reader
 		$frameworks	= self::castNodeAttributesToString( $xml, 'frameworks', 'Hydrogen:<0.9' );
 		if( !strlen( trim( $frameworks ) ) )
 			return FALSE;
-		/** @var array $list */
-		$list		= preg_split( '/\s*(,|\|)\s*/', $frameworks );
+		$list		= preg_split( '/\s*(,|\|)\s*/', $frameworks ) ?: [];
 		foreach( $list as $listItem ){
-			/** @var array $parts */
-			$parts	= preg_split( '/\s*(:|@)\s*/', $listItem );
+			$parts	= preg_split( '/\s*(:|@)\s*/', $listItem ) ?: [$listItem];
 			if( count( $parts ) < 2 )
 				$parts[1]	= '*';
 			$object->frameworks[(string) $parts[0]]	= (string) $parts[1];

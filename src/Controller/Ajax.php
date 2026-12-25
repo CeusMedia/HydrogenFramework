@@ -18,6 +18,7 @@ use CeusMedia\HydrogenFramework\Environment\Web as WebEnvironment;
 use Exception;
 use JsonException;
 use ReflectionException;
+use RuntimeException;
 use SimpleXMLElement;
 use Throwable;
 
@@ -228,10 +229,11 @@ abstract class Ajax extends Abstraction
 			$this->devBuffer->close();
 		}
 
-		/** @var callable $callback */
 		$callback	= static::$responseCallback;
 		return match( static::$responseStrategy ){
-			static::RESPONSE_STRATEGY_CALLBACK	=> call_user_func( $callback, $response, self::$responseFormat ),
+			static::RESPONSE_STRATEGY_CALLBACK	=> is_callable( $callback )
+				? call_user_func( $callback, $response, self::$responseFormat )
+				: throw new RuntimeException( 'No callable set for response strategy' ),
 			default								=> $this->sendResponseWithDefaultHttpResponseSender( $response ),
 		};
 	}

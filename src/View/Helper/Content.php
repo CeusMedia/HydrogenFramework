@@ -230,7 +230,7 @@ class Content
 			$uri	= $this->getContentUri( $fileKey, '' );									//  calculate file pathname
 			$file	= new File( $uri );
 			$file->exists( TRUE );
-			$this->content	= Reader::load( $uri ) ?? '';
+			$this->content	= Reader::load( $uri );
 		}
 		$this->fileKey	= $fileKey;
 		return $this;

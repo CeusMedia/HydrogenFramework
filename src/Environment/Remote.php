@@ -54,7 +54,7 @@ class Remote extends Environment
 	public bool $hasDatabase		= FALSE;
 
 	/**	@var	Dictionary					$request		Request Object */
-	private Dictionary $request;
+	private ?Dictionary $request		= NULL;
 
 	/**	@var	Dictionary					$session		Session Object */
 	private Dictionary $session;

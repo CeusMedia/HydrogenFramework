@@ -102,7 +102,7 @@ class Web extends Environment
 	public string $url;
 
 	/**	@var	HttpRequest				$request	HTTP Request Object */
-	private HttpRequest $request;
+	private ?HttpRequest $request		= NULL;
 
 	/**	@var	HttpResponse			$response	HTTP Response Object */
 	protected HttpResponse $response;
@@ -186,9 +186,10 @@ class Web extends Environment
 	 */
 	public function getCookie(): HttpCookie
 	{
-		if( !is_object( $this->cookie ) )
+		$cookie	= $this->get( 'cookie', FALSE );
+		if( !$cookie instanceof HttpCookie )
 			throw new RuntimeException( 'Cookie resource not initialized within environment' );
-		return $this->cookie;
+		return $cookie;
 	}
 
 	/**
@@ -571,13 +572,14 @@ class Web extends Environment
 	 */
 	protected function initRequest(): static
 	{
-		$this->request		= new HttpRequest();
-		$this->request->fromEnv();
+		$request	= new HttpRequest();
+		$request->fromEnv();
 		foreach( ['__controller', '__action'] as $key )												//  ignore routing parameters of invalid type
-			if( !is_string( $this->request->get( $key, '' ) ) )
-				$this->request->remove( $key );
-		if( !is_array( $this->request->get( '__arguments', [] ) ) )
-			$this->request->remove( '__arguments' );
+			if( !is_string( $request->get( $key, '' ) ) )
+				$request->remove( $key );
+		if( !is_array( $request->get( '__arguments', [] ) ) )
+			$request->remove( '__arguments' );
+		$this->request	= $request;
 		$this->runtime->reach( 'env: request' );
 		return $this;
 	}
