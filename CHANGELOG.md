@@ -18,6 +18,7 @@ Commits without details (like "Fix bug."), cleanups and version updates are summ
 - Web runner: show details of exceptions on start only if `displayErrors` is enabled, respond with status 500 and handle PHP errors, too.
 
 ### Fixed
+- Page: apply config option `app.revision` to common styles, too.
 - Web runner: `catchErrors` converts PHP errors to exceptions again, which has been broken since PHP 8.
 - Web environment: `getCookie` throws the documented exception if cookie support has not been initialized.
 - Database resource: use constants of class `Pdo\Mysql` for MySQL options, since those on class `PDO` are deprecated.

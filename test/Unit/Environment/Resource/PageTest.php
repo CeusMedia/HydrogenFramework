@@ -7,6 +7,7 @@ namespace CeusMedia\HydrogenFrameworkUnitTest\Environment\Resource;
 use CeusMedia\Common\Loader;
 use CeusMedia\HydrogenFramework\Environment;
 use CeusMedia\HydrogenFramework\Environment\Resource\Captain;
+use CeusMedia\HydrogenFramework\Environment\Resource\Configuration;
 use CeusMedia\HydrogenFramework\Environment\Resource\Page;
 use PHPUnit\Framework\TestCase;
 
@@ -22,6 +23,23 @@ class PageTest extends TestCase
 	public function testInterpretLoadLevel( int $expectedResult, string|bool|int|NULL $input ): void
 	{
 		self::assertSame( $expectedResult, Page::interpretLoadLevel( $input ) );
+	}
+
+	public function testConstruct_setsRevisionOfAllStyles(): void
+	{
+		$env	= $this->createStub( Environment::class );
+		$config	= new Configuration( $env );
+		$config->set( 'path.themes', 'themes/' );
+		$config->set( 'layout.theme', 'custom' );
+		$config->set( 'app.revision', '1.2.3' );
+		$env->method( 'getConfig' )->willReturn( $config );
+		$env->method( 'getCaptain' )->willReturn( $this->createStub( Captain::class ) );
+
+		$page	= new Page( $env );
+		foreach( ['primer', 'common', 'theme'] as $level ){
+			$page->css->get( $level )->addUrl( 'test.css' );
+			self::assertStringContainsString( 'test.css?r1.2.3"', $page->css->get( $level )->render() );
+		}
 	}
 
 	//  --  DATA PROVIDERS  --  //

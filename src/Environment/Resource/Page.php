@@ -101,6 +101,7 @@ class Page extends HtmlPage
 		] );
 		if( '' !== trim( $config->get( 'app.revision', '' ) ) ){
 			$this->css->get( 'primer' )->setRevision( $config->get( 'app.revision' ) );
+			$this->css->get( 'common' )->setRevision( $config->get( 'app.revision' ) );
 			$this->css->get( 'theme' )->setRevision( $config->get( 'app.revision' ) );
 			$this->js->setRevision( $config->get( 'app.revision' ) );
 		}
